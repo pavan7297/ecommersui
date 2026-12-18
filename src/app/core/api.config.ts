@@ -3,4 +3,4 @@
  * The backend allows http://localhost:4200 through CORS.
  */
 // export const API_BASE_URL = 'http://localhost:2367';
-export const API_BASE_URL = 'ecomserver.pavansrinivas.com';
+export const API_BASE_URL = 'https://ecomserver.pavansrinivas.com';
