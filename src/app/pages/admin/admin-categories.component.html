@@ -1,0 +1,188 @@
+<section class="flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <p class="eyebrow"><span class="h-1.5 w-1.5 rounded-full bg-saffron-500"></span> Departments</p>
+    <h1 class="mt-2 font-display text-3xl font-semibold text-brand-950 sm:text-4xl">Categories</h1>
+    <p class="mt-1.5 text-sm text-ink/55">Organise the pantry into departments and refine them with sub-categories.</p>
+  </div>
+  <div class="flex flex-wrap items-center gap-2">
+    <button type="button" class="btn-outline btn-sm" (click)="openSubForm()">
+      <app-icon name="plus" [size]="14" /> Sub-category
+    </button>
+    <button type="button" class="btn-primary btn-sm" (click)="openCategoryForm()">
+      <app-icon name="plus" [size]="15" /> Category
+    </button>
+  </div>
+</section>
+
+@if (categoryFormOpen() || subFormOpen()) {
+  <section class="mt-6 grid gap-4 lg:grid-cols-2">
+    @if (categoryFormOpen()) {
+      <div class="card p-5">
+        <div class="flex items-center justify-between">
+          <h2 class="font-display text-lg font-semibold text-brand-950">New category</h2>
+          <button type="button" class="grid h-8 w-8 place-items-center rounded-full text-ink/40 transition hover:bg-brand-900/5" (click)="categoryFormOpen.set(false)" aria-label="Close category form">
+            <app-icon name="x" [size]="16" />
+          </button>
+        </div>
+        <form class="mt-4 space-y-3" [formGroup]="categoryForm" (submit)="submitCategory(); $event.preventDefault()" novalidate>
+          <div>
+            <label class="label" for="category-name">Name</label>
+            <input id="category-name" class="input" formControlName="name" placeholder="Pickles & preserves" />
+            @if (categoryField.name.touched && categoryField.name.invalid) {
+              <p class="mt-1 text-[10px] font-medium text-rose-600">Use 2–80 characters.</p>
+            }
+          </div>
+          <div>
+            <label class="label" for="category-description">Description</label>
+            <textarea id="category-description" class="input min-h-20 resize-y" formControlName="description" placeholder="A short line shown on the storefront."></textarea>
+          </div>
+          @if (categoryError()) {
+            <p class="rounded-xl bg-rose-50 px-3 py-2 text-[11px] font-medium text-rose-700">{{ categoryError() }}</p>
+          }
+          <div class="flex justify-end gap-2">
+            <button type="button" class="btn-ghost btn-sm" (click)="categoryFormOpen.set(false)">Cancel</button>
+            <button type="submit" class="btn-primary btn-sm" [disabled]="savingCategory()">
+              {{ savingCategory() ? 'Saving…' : 'Create category' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    }
+
+    @if (subFormOpen()) {
+      <div class="card p-5">
+        <div class="flex items-center justify-between">
+          <h2 class="font-display text-lg font-semibold text-brand-950">New sub-category</h2>
+          <button type="button" class="grid h-8 w-8 place-items-center rounded-full text-ink/40 transition hover:bg-brand-900/5" (click)="subFormOpen.set(false)" aria-label="Close sub-category form">
+            <app-icon name="x" [size]="16" />
+          </button>
+        </div>
+        <form class="mt-4 space-y-3" [formGroup]="subForm" (submit)="submitSub(); $event.preventDefault()" novalidate>
+          <div>
+            <label class="label" for="sub-category-parent">Parent category</label>
+            <select id="sub-category-parent" class="input" formControlName="categoryId">
+              <option [ngValue]="0" disabled>Choose a category</option>
+              @for (category of catalog.categories(); track category.id) {
+                <option [ngValue]="category.id">{{ category.name }}</option>
+              }
+            </select>
+            @if (subField.categoryId.touched && subField.categoryId.invalid) {
+              <p class="mt-1 text-[10px] font-medium text-rose-600">Choose a parent category.</p>
+            }
+          </div>
+          <div>
+            <label class="label" for="sub-category-name">Name</label>
+            <input id="sub-category-name" class="input" formControlName="name" placeholder="Mango pickles" />
+            @if (subField.name.touched && subField.name.invalid) {
+              <p class="mt-1 text-[10px] font-medium text-rose-600">Use 2–80 characters.</p>
+            }
+          </div>
+          <div>
+            <label class="label" for="sub-category-description">Description</label>
+            <input id="sub-category-description" class="input" formControlName="description" placeholder="Optional note" />
+          </div>
+          @if (subError()) {
+            <p class="rounded-xl bg-rose-50 px-3 py-2 text-[11px] font-medium text-rose-700">{{ subError() }}</p>
+          }
+          <div class="flex justify-end gap-2">
+            <button type="button" class="btn-ghost btn-sm" (click)="subFormOpen.set(false)">Cancel</button>
+            <button type="submit" class="btn-primary btn-sm" [disabled]="savingSub()">
+              {{ savingSub() ? 'Saving…' : 'Create sub-category' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    }
+  </section>
+}
+
+<section class="mt-7">
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <h2 class="font-display text-xl font-semibold text-brand-950">Departments</h2>
+    <button type="button" class="inline-flex items-center gap-1.5 text-xs font-bold text-brand-900 transition hover:text-saffron-600" (click)="catalog.loadCategories(); catalog.loadSubCategories()">
+      <app-icon name="refresh" [size]="14" /> Refresh
+    </button>
+  </div>
+
+  @if (catalog.loadingCategories() && !categoryCards().length) {
+    <div class="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      @for (placeholder of [1, 2, 3]; track placeholder) {
+        <div class="h-36 animate-pulse rounded-3xl bg-brand-900/5"></div>
+      }
+    </div>
+  } @else if (categoryCards().length) {
+    <div class="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      @for (category of categoryCards(); track category.id) {
+        <article class="card p-5">
+          <div class="flex items-start gap-3">
+            <span class="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-cream-100 text-xl">{{ category.emoji }}</span>
+            <div class="min-w-0 flex-1">
+              <h3 class="truncate font-display text-base font-semibold text-brand-950">{{ category.name }}</h3>
+              <p class="mt-0.5 line-clamp-2 text-[11px] leading-relaxed text-ink/45">
+                {{ category.description || 'No description yet.' }}
+              </p>
+            </div>
+          </div>
+          <div class="mt-4 flex items-center gap-2 border-t border-brand-900/8 pt-3 text-[10px] font-bold uppercase tracking-[0.12em] text-ink/40">
+            <span class="rounded-full bg-brand-900/5 px-2 py-1 text-brand-800">{{ category.productCount }} products</span>
+            <span class="rounded-full bg-brand-900/5 px-2 py-1 text-brand-800">{{ category.subCount }} sub-categories</span>
+            <button
+              type="button"
+              class="btn-ghost btn-xs ml-auto text-rose-600 hover:bg-rose-50"
+              (click)="deleteCategory(category)"
+              [disabled]="deletingCategoryId() === category.id"
+              [attr.aria-label]="'Delete ' + category.name"
+            >
+              <app-icon name="trash" [size]="13" />
+              {{ deletingCategoryId() === category.id ? 'Deleting…' : 'Delete' }}
+            </button>
+          </div>
+        </article>
+      }
+    </div>
+  } @else {
+    <div class="mt-5">
+      <app-empty-state icon="layers" title="No categories yet" message="Create your first category to start organising the storefront." />
+    </div>
+  }
+</section>
+
+<section class="mt-9">
+  <div class="flex items-center justify-between gap-2">
+    <h2 class="font-display text-xl font-semibold text-brand-950">Sub-categories</h2>
+    <span class="text-[11px] font-semibold text-ink/40">{{ catalog.subCategories().length }} total</span>
+  </div>
+
+  @if (catalog.subCategories().length) {
+    <div class="mt-4 overflow-hidden rounded-3xl border border-brand-900/8 bg-white">
+      <div class="divide-y divide-brand-900/8">
+        @for (sub of catalog.subCategories(); track sub.id) {
+          <div class="flex flex-wrap items-center gap-3 px-4 py-3 sm:px-5">
+            <span class="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-brand-900/6 text-[10px] font-bold text-brand-800">#{{ sub.id }}</span>
+            <div class="min-w-0 flex-1">
+              <p class="truncate text-sm font-semibold text-brand-950">{{ sub.name }}</p>
+              <p class="truncate text-[11px] text-ink/40">{{ sub.description || 'No description' }}</p>
+            </div>
+            <span class="rounded-full bg-brand-50 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.1em] text-brand-800">
+              {{ sub.categoryName }}
+            </span>
+            <button
+              type="button"
+              class="btn-ghost btn-xs text-rose-600 hover:bg-rose-50"
+              (click)="deleteSubCategory(sub)"
+              [disabled]="deletingSubId() === sub.id"
+              [attr.aria-label]="'Delete ' + sub.name"
+            >
+              <app-icon name="trash" [size]="13" />
+              {{ deletingSubId() === sub.id ? 'Deleting…' : 'Delete' }}
+            </button>
+          </div>
+        }
+      </div>
+    </div>
+  } @else {
+    <p class="mt-4 rounded-2xl border border-dashed border-brand-900/15 bg-white/60 px-5 py-8 text-center text-xs text-ink/45">
+      No sub-categories yet. Add one to refine a department.
+    </p>
+  }
+</section>

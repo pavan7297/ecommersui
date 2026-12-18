@@ -1,0 +1,418 @@
+@if (placedOrder(); as order) {
+  <section class="relative overflow-hidden py-14 sm:py-20">
+    <div class="pointer-events-none absolute left-1/2 top-0 h-80 w-[40rem] -translate-x-1/2 rounded-full bg-emerald-200/20 blur-3xl"></div>
+    <div class="container-x relative max-w-3xl">
+      <div class="text-center animate-rise">
+        <span class="mx-auto grid h-20 w-20 place-items-center rounded-full bg-emerald-50 text-emerald-600 ring-8 ring-emerald-50/60">
+          <app-icon name="check-circle" [size]="38" [strokeWidth]="1.6" />
+        </span>
+        <p class="mt-6 eyebrow justify-center"><span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span> Order confirmed</p>
+        <h1 class="mt-2 font-display text-4xl font-semibold text-brand-950 sm:text-5xl">Thank you, {{ order.customerName }}.</h1>
+        <p class="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-ink/60">
+          {{ confirmation() || 'Your order has been placed successfully.' }}
+          We have sent the details to <span class="font-semibold text-brand-900">{{ order.email }}</span>.
+        </p>
+      </div>
+
+      <div class="card mt-10 overflow-hidden">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-brand-900/8 bg-cream-100/60 px-6 py-4">
+          <div>
+            <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-ink/40">Order number</p>
+            <p class="font-display text-xl font-semibold text-brand-950">#{{ order.id }}</p>
+          </div>
+          <div class="text-right">
+            <app-status-badge [status]="order.status" />
+            <p class="mt-1 text-[10px] text-ink/40">{{ order.createdAt | date: 'd MMM y, h:mm a' }}</p>
+          </div>
+        </div>
+
+        <div class="divide-y divide-brand-900/8">
+          @for (item of order.items; track item.productId) {
+            <div class="flex items-center gap-3 px-6 py-3.5">
+              <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-50 text-[10px] font-bold text-brand-700">
+                ×{{ item.quantity }}
+              </span>
+              <div class="min-w-0 flex-1">
+                <p class="truncate text-sm font-semibold text-brand-950">{{ item.productName }}</p>
+                <p class="text-[11px] text-ink/40">
+                  {{ item.price | currency: 'INR' : 'symbol' : '1.0-0' }} each
+                </p>
+              </div>
+              <p class="text-sm font-semibold text-brand-950">
+                {{ item.price * item.quantity | currency: 'INR' : 'symbol' : '1.0-0' }}
+              </p>
+            </div>
+          }
+        </div>
+
+        <div class="border-t border-brand-900/8 bg-cream-50/60 px-6 py-5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-[0.16em] text-ink/45">Total paid</span>
+            <span class="font-display text-2xl font-semibold text-brand-950">
+              {{ order.totalAmount | currency: 'INR' : 'symbol' : '1.0-0' }}
+            </span>
+          </div>
+          <p class="mt-1 text-right text-[10px] text-ink/35">
+            @if (order.paymentStatus === 'PAID') {
+              Paid online via Razorpay
+            } @else if (order.paymentMethod === 'RAZORPAY') {
+              Payment pending
+            } @else {
+              Cash on delivery
+            }
+          </p>
+        </div>
+
+        <div class="grid gap-5 border-t border-brand-900/8 px-6 py-5 sm:grid-cols-2">
+          <div>
+            <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-ink/40">Delivering to</p>
+            <p class="mt-1.5 text-sm font-semibold text-brand-950">{{ order.customerName }}</p>
+            <p class="mt-0.5 text-xs leading-relaxed text-ink/55">{{ order.address }}</p>
+            <p class="mt-1 text-xs text-ink/45">{{ order.phone }}</p>
+          </div>
+          <div>
+            <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-ink/40">What happens next</p>
+            <p class="mt-1.5 text-xs leading-relaxed text-ink/55">
+              We will confirm your order shortly, pack it by hand and share tracking details once it leaves our kitchen.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-7 flex flex-wrap justify-center gap-3">
+        <a routerLink="/shop" class="btn-primary">
+          Continue shopping <app-icon name="arrow-right" [size]="16" />
+        </a>
+        @if (auth.isLoggedIn()) {
+          <a routerLink="/account" [queryParams]="{ tab: 'orders' }" class="btn-outline">View my orders</a>
+        }
+      </div>
+      <p class="mt-5 text-center text-[11px] text-ink/35">
+        Need help? Write to hello@vibhavafoods.com and mention order #{{ order.id }}.
+      </p>
+    </div>
+  </section>
+} @else if (cart.isEmpty()) {
+  <section class="container-x py-20">
+    <app-empty-state
+      icon="bag"
+      title="There is nothing to check out"
+      message="Your basket is empty. Add a jar or two from the pantry, then come back here."
+      actionLabel="Browse the pantry"
+      actionLink="/shop"
+    />
+  </section>
+} @else {
+  <section class="border-b border-brand-900/8 bg-cream-100/50 py-8 sm:py-10">
+    <div class="container-x">
+      <nav class="flex items-center gap-2 text-[11px] font-semibold text-ink/40" aria-label="Breadcrumb">
+        <a routerLink="/cart" class="transition hover:text-brand-900">Cart</a>
+        <app-icon name="chevron-right" [size]="12" />
+        <span class="text-brand-900">Checkout</span>
+      </nav>
+      <div class="mt-5 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p class="eyebrow"><span class="h-1.5 w-1.5 rounded-full bg-saffron-500"></span> Last step</p>
+          <h1 class="mt-2 font-display text-4xl font-semibold text-brand-950 sm:text-5xl">Checkout</h1>
+          <p class="mt-2 text-sm text-ink/55">Tell us where to send your jars. We will take care of the rest.</p>
+        </div>
+        <a routerLink="/cart" class="btn-outline btn-sm">
+          <app-icon name="arrow-left" [size]="14" /> Back to basket
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-10 sm:py-14">
+    <div class="container-x grid gap-8 lg:grid-cols-[1.45fr_1fr] lg:items-start">
+      <form [formGroup]="form" (submit)="placeOrder(); $event.preventDefault()" novalidate>
+        <div class="card p-6 sm:p-8">
+          <div class="flex items-center gap-3">
+            <span class="grid h-9 w-9 place-items-center rounded-full bg-brand-900 text-xs font-bold text-cream-50">1</span>
+            <div>
+              <h2 class="font-display text-xl font-semibold text-brand-950">Contact details</h2>
+              <p class="text-[11px] text-ink/45">We will use these to confirm your order.</p>
+            </div>
+          </div>
+
+          <div class="mt-5 grid gap-4 sm:grid-cols-2">
+            <div>
+              <label class="label" for="checkout-name">Full name</label>
+              <input
+                id="checkout-name"
+                class="input"
+                [class.!border-rose-300]="field.customerName.touched && field.customerName.invalid"
+                formControlName="customerName"
+                autocomplete="name"
+                placeholder="Your name"
+              />
+              @if (field.customerName.touched && field.customerName.invalid) {
+                <p class="mt-1 text-[10px] font-medium text-rose-600">Please enter your name.</p>
+              }
+            </div>
+            <div>
+              <label class="label" for="checkout-email">Email address</label>
+              <input
+                id="checkout-email"
+                type="email"
+                class="input"
+                [class.!border-rose-300]="field.email.touched && field.email.invalid"
+                formControlName="email"
+                autocomplete="email"
+                placeholder="you@example.com"
+              />
+              @if (field.email.touched && field.email.invalid) {
+                <p class="mt-1 text-[10px] font-medium text-rose-600">Enter a valid email address.</p>
+              }
+            </div>
+            <div class="sm:col-span-2">
+              <label class="label" for="checkout-phone">Phone number</label>
+              <input
+                id="checkout-phone"
+                type="tel"
+                class="input"
+                [class.!border-rose-300]="field.phone.touched && field.phone.invalid"
+                formControlName="phone"
+                autocomplete="tel"
+                placeholder="+91 98765 43210"
+              />
+              @if (field.phone.touched && field.phone.invalid) {
+                <p class="mt-1 text-[10px] font-medium text-rose-600">Enter a valid phone number.</p>
+              }
+            </div>
+          </div>
+        </div>
+
+        <div class="card mt-5 p-6 sm:p-8">
+          <div class="flex items-center gap-3">
+            <span class="grid h-9 w-9 place-items-center rounded-full bg-brand-900 text-xs font-bold text-cream-50">2</span>
+            <div>
+              <h2 class="font-display text-xl font-semibold text-brand-950">Delivery address</h2>
+              <p class="text-[11px] text-ink/45">House, street, area, city, state and PIN code.</p>
+            </div>
+          </div>
+
+          <div class="mt-5">
+            <label class="label" for="checkout-address">Full address</label>
+            <textarea
+              id="checkout-address"
+              class="input min-h-28 resize-y"
+              [class.!border-rose-300]="field.address.touched && field.address.invalid"
+              formControlName="address"
+              autocomplete="street-address"
+              placeholder="Flat 3B, Jasmine Residency, 12th Main, Indiranagar, Bengaluru, Karnataka 560038"
+            ></textarea>
+            @if (field.address.touched && field.address.invalid) {
+              <p class="mt-1 text-[10px] font-medium text-rose-600">Please enter a complete delivery address.</p>
+            }
+          </div>
+
+          <div class="mt-5 flex items-start gap-3 rounded-2xl border border-brand-900/8 bg-cream-100/60 p-4">
+            <app-icon name="truck" [size]="18" class="mt-0.5 text-brand-700" />
+            <p class="text-[11px] leading-relaxed text-ink/55">
+              Orders are usually dispatched within 1–2 working days and delivered in 3–5 working days.
+              You will receive a confirmation email once the order is placed.
+            </p>
+          </div>
+        </div>
+
+        <div class="card mt-5 p-6 sm:p-8">
+          <div class="flex items-center gap-3">
+            <span class="grid h-9 w-9 place-items-center rounded-full bg-brand-900 text-xs font-bold text-cream-50">3</span>
+            <div>
+              <h2 class="font-display text-xl font-semibold text-brand-950">Payment</h2>
+              <p class="text-[11px] text-ink/45">Choose how you would like to pay. Online payments are secured by Razorpay.</p>
+            </div>
+          </div>
+
+          <div class="mt-5 grid gap-3" [class]="onlinePayments() !== false ? 'sm:grid-cols-2' : ''">
+            @if (onlinePayments() !== false) {
+              <label
+                class="flex cursor-pointer items-start gap-3 rounded-2xl border p-4 transition"
+                [class]="field.paymentMethod.value === 'RAZORPAY'
+                  ? 'border-brand-900 bg-brand-50/60 shadow-sm'
+                  : 'border-brand-900/10 bg-white hover:border-brand-900/25'"
+              >
+                <input
+                  type="radio"
+                  class="mt-1 h-4 w-4 shrink-0 accent-[#14342b]"
+                  formControlName="paymentMethod"
+                  value="RAZORPAY"
+                />
+                <span class="min-w-0">
+                  <span class="flex items-center gap-2">
+                    <span class="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-white text-brand-800 shadow-sm">
+                      <app-icon name="credit-card" [size]="17" />
+                    </span>
+                    <span class="text-sm font-bold text-brand-950">Pay online</span>
+                  </span>
+                  <span class="mt-1.5 block text-[11px] leading-relaxed text-ink/45">
+                    UPI, debit/credit cards, netbanking and wallets via Razorpay.
+                  </span>
+                </span>
+              </label>
+            }
+
+            <label
+              class="flex cursor-pointer items-start gap-3 rounded-2xl border p-4 transition"
+              [class]="field.paymentMethod.value === 'COD'
+                ? 'border-brand-900 bg-brand-50/60 shadow-sm'
+                : 'border-brand-900/10 bg-white hover:border-brand-900/25'"
+            >
+              <input
+                type="radio"
+                class="mt-1 h-4 w-4 shrink-0 accent-[#14342b]"
+                formControlName="paymentMethod"
+                value="COD"
+              />
+              <span class="min-w-0">
+                <span class="flex items-center gap-2">
+                  <span class="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-white text-brand-800 shadow-sm">
+                    <app-icon name="truck" [size]="17" />
+                  </span>
+                  <span class="text-sm font-bold text-brand-950">Cash on delivery</span>
+                </span>
+                <span class="mt-1.5 block text-[11px] leading-relaxed text-ink/45">
+                  Pay in cash when your order reaches your door.
+                </span>
+              </span>
+            </label>
+          </div>
+
+          @if (onlinePayments() === false) {
+            <p class="mt-3 flex items-center gap-1.5 text-[10px] font-semibold text-ink/35">
+              <app-icon name="info" [size]="12" /> Online payments are currently unavailable. Cash on delivery is available.
+            </p>
+          } @else if (field.paymentMethod.value === 'RAZORPAY') {
+            <p class="mt-3 flex items-center gap-1.5 text-[10px] font-semibold text-ink/35">
+              <app-icon name="lock" [size]="12" /> You will complete the payment in Razorpay's secure checkout.
+            </p>
+          } @else {
+            <p class="mt-3 flex items-center gap-1.5 text-[10px] font-semibold text-ink/35">
+              <app-icon name="lock" [size]="12" /> No payment details needed. Pay when your order arrives.
+            </p>
+          }
+        </div>
+
+        @if (error() || pendingPayment()) {
+          <div class="mt-5 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700">
+            @if (error()) {
+              <div class="flex items-start gap-2.5">
+                <app-icon name="alert" [size]="16" class="mt-0.5 shrink-0" />
+                <span>{{ error() }}</span>
+              </div>
+            }
+            @if (pendingPayment()) {
+              <div class="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-rose-200/70 pt-3">
+                <span>Order #{{ pendingOrder()?.id }} is saved and awaiting payment.</span>
+                @if (pendingVerification()) {
+                  <button
+                    type="button"
+                    class="btn btn-xs bg-rose-600 text-white"
+                    (click)="retryConfirmation()"
+                    [disabled]="placing()"
+                  >
+                    Retry confirmation
+                  </button>
+                } @else {
+                  <button
+                    type="button"
+                    class="btn btn-xs bg-rose-600 text-white"
+                    (click)="retryPayment()"
+                    [disabled]="placing()"
+                  >
+                    Retry payment
+                  </button>
+                }
+              </div>
+            }
+          </div>
+        }
+
+        <button type="submit" class="btn-primary mt-5 w-full lg:hidden" [disabled]="placing()">
+          @if (placing()) {
+            {{ field.paymentMethod.value === 'RAZORPAY' ? 'Processing payment…' : 'Placing order…' }}
+          } @else if (pendingPayment()) {
+            Complete payment &middot; {{ cart.total() | currency: 'INR' : 'symbol' : '1.0-0' }}
+          } @else {
+            Place order &middot; {{ cart.total() | currency: 'INR' : 'symbol' : '1.0-0' }}
+          }
+        </button>
+      </form>
+
+      <aside class="lg:sticky lg:top-28">
+        <div class="card overflow-hidden">
+          <div class="border-b border-brand-900/8 bg-cream-100/60 px-5 py-4">
+            <h2 class="font-display text-lg font-semibold text-brand-950">Your order</h2>
+            <p class="mt-0.5 text-[11px] text-ink/45">{{ cart.count() }} {{ cart.count() === 1 ? 'item' : 'items' }}</p>
+          </div>
+
+          <div class="max-h-72 space-y-3 overflow-y-auto px-5 py-4">
+            @for (line of cart.items(); track line.product.id) {
+              <div class="flex items-center gap-3">
+                <img
+                  [src]="line.product.imageUrl || productImage(line.product.name, line.product.id)"
+                  [alt]="line.product.name"
+                  class="h-12 w-12 shrink-0 rounded-xl object-cover"
+                />
+                <div class="min-w-0 flex-1">
+                  <p class="truncate text-xs font-semibold text-brand-950">{{ line.product.name }}</p>
+                  <p class="text-[10px] text-ink/40">Qty {{ line.quantity }}</p>
+                </div>
+                <p class="text-xs font-semibold text-brand-950">
+                  {{ line.product.price * line.quantity | currency: 'INR' : 'symbol' : '1.0-0' }}
+                </p>
+              </div>
+            }
+          </div>
+
+          <div class="space-y-2.5 border-t border-brand-900/8 px-5 py-4 text-xs">
+            <div class="flex items-center justify-between text-ink/55">
+              <span>Subtotal</span>
+              <span class="font-semibold text-brand-950">{{ cart.subtotal() | currency: 'INR' : 'symbol' : '1.0-0' }}</span>
+            </div>
+            <div class="flex items-center justify-between text-ink/55">
+              <span>Delivery</span>
+              @if (cart.shipping() === 0) {
+                <span class="font-semibold text-emerald-600">Free</span>
+              } @else {
+                <span class="font-semibold text-brand-950">{{ cart.shipping() | currency: 'INR' : 'symbol' : '1.0-0' }}</span>
+              }
+            </div>
+            <div class="flex items-center justify-between border-t border-brand-900/8 pt-3">
+              <span class="text-[10px] font-bold uppercase tracking-[0.16em] text-ink/45">Total</span>
+              <span class="font-display text-2xl font-semibold text-brand-950">
+                {{ cart.total() | currency: 'INR' : 'symbol' : '1.0-0' }}
+              </span>
+            </div>
+          </div>
+
+          <div class="px-5 pb-5">
+            <button type="button" class="btn-primary hidden w-full lg:flex" (click)="placeOrder()" [disabled]="placing()">
+              @if (placing()) {
+                {{ field.paymentMethod.value === 'RAZORPAY' ? 'Processing payment…' : 'Placing order…' }}
+              } @else if (pendingPayment()) {
+                Complete payment <app-icon name="arrow-right" [size]="16" />
+              } @else {
+                Place order <app-icon name="arrow-right" [size]="16" />
+              }
+            </button>
+            <p class="mt-3 text-center text-[10px] leading-relaxed text-ink/35">
+              By placing this order you agree to our delivery and returns policy.
+            </p>
+          </div>
+        </div>
+
+        <div class="mt-4 flex items-center gap-3 rounded-3xl border border-brand-900/8 bg-white p-4">
+          <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-700">
+            <app-icon name="phone" [size]="17" />
+          </span>
+          <div>
+            <p class="text-[11px] font-bold text-brand-950">Need a hand?</p>
+            <p class="text-[10px] text-ink/45">Call +91 98765 43210, 9am–7pm.</p>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+}

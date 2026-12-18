@@ -1,59 +1,58 @@
-# Demo
+# Vibhava Foods — Storefront & Admin UI
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 19.1.7.
+Angular 22 single-page app for the Spring Boot food-commerce backend in `../host`.
 
-## Development server
+- Storefront: home, shop, product detail, cart, guest or signed-in checkout, account, auth
+- Admin studio: dashboard, orders, products, categories, banners, kitchen team
+- Standalone components, signals, new `@if` / `@for` control flow, Tailwind CSS v4
 
-To start a local development server, run:
+## Prerequisites
 
-```bash
-ng serve
-```
+- Node.js 20+ and npm
+- The backend running at `http://localhost:2367` (its CORS config allows `http://localhost:4200`)
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## Run
 
 ```bash
-ng generate component component-name
+npm install
+npm start
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Open http://localhost:4200. To point at another backend, edit `src/app/core/api.config.ts`.
 
 ```bash
-ng generate --help
+npm run build   # production build into dist/ui
+npm test        # Vitest unit tests
 ```
 
-## Building
+## Admin
 
-To build the project run:
+Sign in at `/auth` with the backend's seeded admin account (`admin` / `admin123` by default; the backend
+prompts for a password change). Admins can open `/admin` from the account menu or go there directly.
 
-```bash
-ng build
-```
+## Routes
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+| Route | Page |
+| --- | --- |
+| `/` | Home — banners, categories, featured products |
+| `/shop` | Catalogue with search, category filters, sorting |
+| `/product/:id` | Product detail, reviews, related items |
+| `/cart` | Basket and totals |
+| `/checkout` | Delivery details + order placement |
+| `/auth` | Sign in / sign up |
+| `/account` | Profile, order history, password change (auth required) |
+| `/admin` | Dashboard (admin only) |
+| `/admin/orders` | Order list and status updates |
+| `/admin/products` | Create / edit products with inventory counts |
+| `/admin/categories` | Create / delete categories and subcategories |
+| `/admin/banners` | Homepage banner CRUD |
+| `/admin/team` | Operations team contact cards |
 
-## Running unit tests
+## Notes
 
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+- Cart and session live in `localStorage`; the auth interceptor attaches the bearer token.
+- Checkout works for guests because `POST /api/orders` is public, and requires name, email, phone and address.
+- Shipping is ₹49, free at ₹499. Prices are formatted as INR (`en-IN`).
+- Products carry an inventory count: 0 units means automatically sold out; orders check stock first and reduce the count by the quantity ordered.
+- No team API exists; the admin team page is informational.
+- Product and banner images fall back to curated remote images when the API returns none or an image fails.

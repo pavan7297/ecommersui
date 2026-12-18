@@ -1,0 +1,428 @@
+/* ============================================================================
+   10 GLOBAL UI TEMPLATES
+   ----------------------------------------------------------------------------
+   The whole site is styled with Tailwind tokens that resolve to CSS variables
+   (for example `.bg-brand-900` -> `var(--color-brand-900)`). By overriding
+   those variables on <html data-theme="..."> every page — storefront, checkout,
+   account and admin — re-skins at once.
+
+   The active theme is applied from `ThemeService`, which is bootstrapped by the
+   root component (`app.ts`). Selection is remembered in localStorage.
+   ========================================================================== */
+
+/* ---------------------------------------------------------------------------
+   1. Saffron Grove — the original emerald + saffron pantry look
+   ------------------------------------------------------------------------- */
+html[data-theme='saffron-grove'] {
+  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Fraunces', ui-serif, Georgia, 'Times New Roman', serif;
+
+  --color-brand-50: #f2f8f3;
+  --color-brand-100: #ddefe2;
+  --color-brand-200: #bdddc8;
+  --color-brand-300: #92c4a5;
+  --color-brand-400: #62a47e;
+  --color-brand-500: #418763;
+  --color-brand-600: #2f6c4f;
+  --color-brand-700: #265741;
+  --color-brand-800: #1f4535;
+  --color-brand-900: #14342b;
+  --color-brand-950: #0a2019;
+
+  --color-saffron-50: #fdf6ec;
+  --color-saffron-100: #f8e7cd;
+  --color-saffron-200: #f0cd98;
+  --color-saffron-300: #e7ad62;
+  --color-saffron-400: #dd8f3c;
+  --color-saffron-500: #d4762a;
+  --color-saffron-600: #b95a20;
+  --color-saffron-700: #99421e;
+  --color-saffron-800: #7c361f;
+  --color-saffron-900: #652e1c;
+
+  --color-cream-50: #fdfaf3;
+  --color-cream-100: #f8f1e3;
+  --color-cream-200: #f0e4cd;
+  --color-ink: #1d2521;
+
+  --radius-xl: 0.75rem;
+  --radius-2xl: 1rem;
+  --radius-3xl: 1.5rem;
+}
+
+/* ---------------------------------------------------------------------------
+   2. Marigold Bazaar — warm amber, cocoa and festival marigold
+   ------------------------------------------------------------------------- */
+html[data-theme='marigold-bazaar'] {
+  --font-sans: 'Manrope', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Fraunces', ui-serif, Georgia, 'Times New Roman', serif;
+
+  --color-brand-50: #fdf6ed;
+  --color-brand-100: #f9e8d2;
+  --color-brand-200: #f2d0a5;
+  --color-brand-300: #e8b173;
+  --color-brand-400: #db9046;
+  --color-brand-500: #cc7527;
+  --color-brand-600: #b15c1c;
+  --color-brand-700: #8f461a;
+  --color-brand-800: #74391c;
+  --color-brand-900: #4a2413;
+  --color-brand-950: #2b140a;
+
+  --color-saffron-50: #fff9e6;
+  --color-saffron-100: #fff0b8;
+  --color-saffron-200: #ffe17a;
+  --color-saffron-300: #ffd13d;
+  --color-saffron-400: #f7bd1f;
+  --color-saffron-500: #e8a400;
+  --color-saffron-600: #c98300;
+  --color-saffron-700: #a3620a;
+  --color-saffron-800: #874e10;
+  --color-saffron-900: #714112;
+
+  --color-cream-50: #fffaf0;
+  --color-cream-100: #fbf1dc;
+  --color-cream-200: #f4e3c4;
+  --color-ink: #241c14;
+
+  --radius-xl: 0.55rem;
+  --radius-2xl: 0.8rem;
+  --radius-3xl: 1.25rem;
+}
+
+/* ---------------------------------------------------------------------------
+   3. Indigo Haveli — royal indigo walls with a brass-gold accent
+   ------------------------------------------------------------------------- */
+html[data-theme='indigo-haveli'] {
+  --font-sans: 'Manrope', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Playfair Display', 'Fraunces', ui-serif, Georgia, serif;
+
+  --color-brand-50: #f3f4fb;
+  --color-brand-100: #e6e8f6;
+  --color-brand-200: #cbd0ec;
+  --color-brand-300: #a9b1df;
+  --color-brand-400: #7f8bce;
+  --color-brand-500: #5f6cba;
+  --color-brand-600: #4c559f;
+  --color-brand-700: #3f4680;
+  --color-brand-800: #363c69;
+  --color-brand-900: #23274a;
+  --color-brand-950: #151731;
+
+  --color-saffron-50: #fdf9e7;
+  --color-saffron-100: #faf0c2;
+  --color-saffron-200: #f5e089;
+  --color-saffron-300: #efcc4c;
+  --color-saffron-400: #e8b71f;
+  --color-saffron-500: #d79b12;
+  --color-saffron-600: #b97a0d;
+  --color-saffron-700: #945710;
+  --color-saffron-800: #7b4614;
+  --color-saffron-900: #683c16;
+
+  --color-cream-50: #fdfbf4;
+  --color-cream-100: #f7f1e1;
+  --color-cream-200: #efe4c9;
+  --color-ink: #221f2c;
+
+  --radius-xl: 0.65rem;
+  --radius-2xl: 0.9rem;
+  --radius-3xl: 1.35rem;
+}
+
+/* ---------------------------------------------------------------------------
+   4. Rose Atelier — blush, plum and copper for a patisserie feel
+   ------------------------------------------------------------------------- */
+html[data-theme='rose-atelier'] {
+  --font-sans: 'Poppins', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'DM Serif Display', 'Fraunces', ui-serif, Georgia, serif;
+
+  --color-brand-50: #fbf3f5;
+  --color-brand-100: #f6e3e8;
+  --color-brand-200: #eec7d2;
+  --color-brand-300: #e19fb2;
+  --color-brand-400: #d06f8b;
+  --color-brand-500: #bc4d6d;
+  --color-brand-600: #a33857;
+  --color-brand-700: #882c48;
+  --color-brand-800: #71273e;
+  --color-brand-900: #4d1829;
+  --color-brand-950: #2e0d18;
+
+  --color-saffron-50: #fdf5ee;
+  --color-saffron-100: #fae6d5;
+  --color-saffron-200: #f4c9a6;
+  --color-saffron-300: #eda473;
+  --color-saffron-400: #e57f46;
+  --color-saffron-500: #dc6024;
+  --color-saffron-600: #c7481a;
+  --color-saffron-700: #a53618;
+  --color-saffron-800: #852d1a;
+  --color-saffron-900: #6c2818;
+
+  --color-cream-50: #fffaf7;
+  --color-cream-100: #fbeef0;
+  --color-cream-200: #f4dfe4;
+  --color-ink: #2a1a20;
+
+  --radius-xl: 1rem;
+  --radius-2xl: 1.35rem;
+  --radius-3xl: 1.85rem;
+}
+
+/* ---------------------------------------------------------------------------
+   5. Coastal Breeze — sea-glass teal with a coral sunset accent
+   ------------------------------------------------------------------------- */
+html[data-theme='coastal-breeze'] {
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Fraunces', ui-serif, Georgia, 'Times New Roman', serif;
+
+  --color-brand-50: #eff9f8;
+  --color-brand-100: #d6f0ef;
+  --color-brand-200: #aee1df;
+  --color-brand-300: #7bccc9;
+  --color-brand-400: #45b0ae;
+  --color-brand-500: #2a9393;
+  --color-brand-600: #207678;
+  --color-brand-700: #1e5f62;
+  --color-brand-800: #1d4c4f;
+  --color-brand-900: #0f3235;
+  --color-brand-950: #082022;
+
+  --color-saffron-50: #fff3ef;
+  --color-saffron-100: #ffe1d7;
+  --color-saffron-200: #ffc2ae;
+  --color-saffron-300: #ff9a7a;
+  --color-saffron-400: #ff6f45;
+  --color-saffron-500: #f74d21;
+  --color-saffron-600: #d93612;
+  --color-saffron-700: #b42a10;
+  --color-saffron-800: #932716;
+  --color-saffron-900: #7a2718;
+
+  --color-cream-50: #fbfcf7;
+  --color-cream-100: #f1f6ed;
+  --color-cream-200: #e2ecdb;
+  --color-ink: #172525;
+
+  --radius-xl: 0.85rem;
+  --radius-2xl: 1.15rem;
+  --radius-3xl: 1.6rem;
+}
+
+/* ---------------------------------------------------------------------------
+   6. Midnight Charcoal — editorial charcoal with a gilded highlight
+   ------------------------------------------------------------------------- */
+html[data-theme='midnight-charcoal'] {
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Space Grotesk', 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+
+  --color-brand-50: #f5f6f7;
+  --color-brand-100: #e8eaec;
+  --color-brand-200: #d2d6da;
+  --color-brand-300: #aeb5bd;
+  --color-brand-400: #858f9b;
+  --color-brand-500: #67717e;
+  --color-brand-600: #525a66;
+  --color-brand-700: #434a54;
+  --color-brand-800: #3a4048;
+  --color-brand-900: #252a30;
+  --color-brand-950: #14171b;
+
+  --color-saffron-50: #fbf8e8;
+  --color-saffron-100: #f5ecbf;
+  --color-saffron-200: #ecd97f;
+  --color-saffron-300: #e2c23f;
+  --color-saffron-400: #d6a916;
+  --color-saffron-500: #b98a0f;
+  --color-saffron-600: #94680d;
+  --color-saffron-700: #765010;
+  --color-saffron-800: #634415;
+  --color-saffron-900: #543b17;
+
+  --color-cream-50: #f8f7f4;
+  --color-cream-100: #efeee8;
+  --color-cream-200: #e3e1d7;
+  --color-ink: #1b1d1f;
+
+  --radius-xl: 0.5rem;
+  --radius-2xl: 0.7rem;
+  --radius-3xl: 0.9rem;
+}
+
+/* ---------------------------------------------------------------------------
+   7. Terracotta Kitchen — clay pots, olive leaves and parchment
+   ------------------------------------------------------------------------- */
+html[data-theme='terracotta-kitchen'] {
+  --font-sans: 'Poppins', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Libre Baskerville', ui-serif, Georgia, 'Times New Roman', serif;
+
+  --color-brand-50: #fbf4f0;
+  --color-brand-100: #f7e5da;
+  --color-brand-200: #efc9b4;
+  --color-brand-300: #e3a587;
+  --color-brand-400: #d47c57;
+  --color-brand-500: #c25c37;
+  --color-brand-600: #a8472b;
+  --color-brand-700: #8b3a27;
+  --color-brand-800: #733327;
+  --color-brand-900: #4c2018;
+  --color-brand-950: #2c110c;
+
+  --color-saffron-50: #f7f9ea;
+  --color-saffron-100: #edf2c9;
+  --color-saffron-200: #dce79c;
+  --color-saffron-300: #c5d663;
+  --color-saffron-400: #adc338;
+  --color-saffron-500: #91a923;
+  --color-saffron-600: #71851d;
+  --color-saffron-700: #56661b;
+  --color-saffron-800: #46521c;
+  --color-saffron-900: #3b461c;
+
+  --color-cream-50: #fdfaf2;
+  --color-cream-100: #f8f0df;
+  --color-cream-200: #f0e2c8;
+  --color-ink: #2a1d16;
+
+  --radius-xl: 0.65rem;
+  --radius-2xl: 0.9rem;
+  --radius-3xl: 1.2rem;
+}
+
+/* ---------------------------------------------------------------------------
+   8. Forest Sage — herbal greens with a soft peach glow
+   ------------------------------------------------------------------------- */
+html[data-theme='forest-sage'] {
+  --font-sans: 'Manrope', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Lora', ui-serif, Georgia, 'Times New Roman', serif;
+
+  --color-brand-50: #f3f7f2;
+  --color-brand-100: #e3ece0;
+  --color-brand-200: #c8dac3;
+  --color-brand-300: #a3c09b;
+  --color-brand-400: #7aa26f;
+  --color-brand-500: #5c8651;
+  --color-brand-600: #476b3f;
+  --color-brand-700: #3a5534;
+  --color-brand-800: #31452d;
+  --color-brand-900: #1f2f1e;
+  --color-brand-950: #101b10;
+
+  --color-saffron-50: #fff6ef;
+  --color-saffron-100: #ffe9d8;
+  --color-saffron-200: #ffd0b0;
+  --color-saffron-300: #ffaf7e;
+  --color-saffron-400: #ff8547;
+  --color-saffron-500: #fb6320;
+  --color-saffron-600: #e9480f;
+  --color-saffron-700: #c1360d;
+  --color-saffron-800: #992e12;
+  --color-saffron-900: #7b2912;
+
+  --color-cream-50: #fafbf5;
+  --color-cream-100: #f2f5e9;
+  --color-cream-200: #e6ecd8;
+  --color-ink: #1e241a;
+
+  --radius-xl: 0.85rem;
+  --radius-2xl: 1.1rem;
+  --radius-3xl: 1.5rem;
+}
+
+/* ---------------------------------------------------------------------------
+   9. Monochrome Press — sharp black & white with a vermilion stamp
+   ------------------------------------------------------------------------- */
+html[data-theme='monochrome-press'] {
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Playfair Display', 'Fraunces', ui-serif, Georgia, serif;
+
+  --color-brand-50: #f6f6f6;
+  --color-brand-100: #e7e7e7;
+  --color-brand-200: #d1d1d1;
+  --color-brand-300: #b0b0b0;
+  --color-brand-400: #888888;
+  --color-brand-500: #6d6d6d;
+  --color-brand-600: #5d5d5d;
+  --color-brand-700: #4f4f4f;
+  --color-brand-800: #454545;
+  --color-brand-900: #262626;
+  --color-brand-950: #141414;
+
+  --color-saffron-50: #fff1ee;
+  --color-saffron-100: #ffdfd8;
+  --color-saffron-200: #ffc5b8;
+  --color-saffron-300: #ff9d85;
+  --color-saffron-400: #ff6642;
+  --color-saffron-500: #f43a12;
+  --color-saffron-600: #d92708;
+  --color-saffron-700: #b41d09;
+  --color-saffron-800: #941e0f;
+  --color-saffron-900: #7a1f12;
+
+  --color-cream-50: #fcfbf8;
+  --color-cream-100: #f4f2ea;
+  --color-cream-200: #e9e5d8;
+  --color-ink: #171717;
+
+  --radius-xl: 0.3rem;
+  --radius-2xl: 0.45rem;
+  --radius-3xl: 0.6rem;
+}
+
+/* ---------------------------------------------------------------------------
+   10. Lavender Bloom — violet, lilac and honey for a gift-shop mood
+   ------------------------------------------------------------------------- */
+html[data-theme='lavender-bloom'] {
+  --font-sans: 'Poppins', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'DM Serif Display', 'Fraunces', ui-serif, Georgia, serif;
+
+  --color-brand-50: #f6f3fc;
+  --color-brand-100: #ece5f9;
+  --color-brand-200: #d9cdf2;
+  --color-brand-300: #bfa8e7;
+  --color-brand-400: #a37ddb;
+  --color-brand-500: #8a5acb;
+  --color-brand-600: #7441b3;
+  --color-brand-700: #603594;
+  --color-brand-800: #503079;
+  --color-brand-900: #351d50;
+  --color-brand-950: #21102f;
+
+  --color-saffron-50: #fff9ea;
+  --color-saffron-100: #fff0c5;
+  --color-saffron-200: #ffe08a;
+  --color-saffron-300: #ffcb46;
+  --color-saffron-400: #f8b217;
+  --color-saffron-500: #e49508;
+  --color-saffron-600: #c27407;
+  --color-saffron-700: #9a540c;
+  --color-saffron-800: #7f4312;
+  --color-saffron-900: #6c3815;
+
+  --color-cream-50: #fdfbfe;
+  --color-cream-100: #f8f2fb;
+  --color-cream-200: #efe4f5;
+  --color-ink: #241b2c;
+
+  --radius-xl: 1rem;
+  --radius-2xl: 1.35rem;
+  --radius-3xl: 1.9rem;
+}
+
+/* ---------------------------------------------------------------------------
+   Small theme-aware corrections for values that are hard-coded in templates.
+   ------------------------------------------------------------------------- */
+
+/* Checkout radios use an arbitrary `accent-[#14342b]` utility; keep them
+   in sync with whichever theme is active. */
+html[data-theme] input[type='radio'],
+html[data-theme] input[type='checkbox'] {
+  accent-color: var(--color-brand-900);
+}
+
+/* Keep the browser canvas in step with the active cream token. */
+html[data-theme],
+html[data-theme] body {
+  background-color: var(--color-cream-50);
+}

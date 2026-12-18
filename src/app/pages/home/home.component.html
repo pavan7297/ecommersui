@@ -1,0 +1,400 @@
+<section class="relative overflow-hidden pb-10 pt-5 sm:pt-7">
+  <div class="pointer-events-none absolute left-1/2 top-0 h-[38rem] w-[70rem] -translate-x-1/2 rounded-full bg-saffron-200/20 blur-3xl"></div>
+
+  <div class="container-x relative">
+    <div class="relative overflow-hidden rounded-[2rem] bg-brand-950 shadow-[0_40px_100px_-45px_rgba(10,32,25,0.8)] sm:rounded-[2.75rem]">
+      <img
+        [src]="heroImage()"
+        [alt]="currentSlide().title"
+        class="absolute inset-0 h-full w-full object-cover"
+        (error)="onHeroError()"
+      />
+      <div class="absolute inset-0 bg-gradient-to-r from-brand-950/95 via-brand-950/75 to-brand-950/15"></div>
+      <div class="absolute inset-0 bg-gradient-to-t from-brand-950/70 via-transparent to-transparent"></div>
+
+      <div class="relative flex min-h-[34rem] flex-col justify-center px-6 py-14 sm:min-h-[37rem] sm:px-10 lg:px-16">
+        <div class="max-w-2xl animate-rise">
+          <span class="inline-flex items-center gap-2 rounded-full border border-cream-50/20 bg-cream-50/10 px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.22em] text-cream-50/90 backdrop-blur">
+            <span class="text-saffron-300"><app-icon name="sparkles" [size]="13" /></span>
+            Vibhava Foods &middot; Bengaluru
+          </span>
+
+          <h1 class="mt-5 text-balance font-display text-[2.7rem] font-semibold leading-[0.98] text-cream-50 sm:text-6xl lg:text-[4.4rem]">
+            {{ currentSlide().title }}
+          </h1>
+
+          <p class="mt-5 max-w-xl text-sm leading-relaxed text-cream-100/75 sm:text-base">
+            {{ currentSlide().subtitle || 'Small-batch pickles, spice blends and snacks made with honest ingredients and family recipes.' }}
+          </p>
+
+          <div class="mt-8 flex flex-wrap items-center gap-3">
+            <a [routerLink]="currentSlide().linkUrl || '/shop'" class="btn-accent">
+              Shop the pantry
+              <app-icon name="arrow-right" [size]="16" />
+            </a>
+            <a
+              routerLink="/"
+              fragment="story"
+              class="btn border border-cream-50/20 bg-cream-50/5 text-cream-50 backdrop-blur transition hover:bg-cream-50/10"
+            >
+              Our story
+            </a>
+          </div>
+
+          <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-[11px] font-semibold text-cream-100/65">
+            <span class="flex items-center gap-1.5"><app-icon name="leaf" [size]="14" /> 100% natural</span>
+            <span class="flex items-center gap-1.5"><app-icon name="chef" [size]="14" /> Small batch</span>
+            <span class="flex items-center gap-1.5"><app-icon name="truck" [size]="14" /> Pan-India shipping</span>
+          </div>
+        </div>
+
+        @if (slides().length > 1) {
+          <div class="mt-10 flex items-center gap-3">
+            <button
+              type="button"
+              class="grid h-9 w-9 place-items-center rounded-full border border-cream-50/20 text-cream-50 transition hover:bg-cream-50/10"
+              (click)="previousSlide()"
+              aria-label="Previous banner"
+            >
+              <app-icon name="chevron-left" [size]="16" />
+            </button>
+            <div class="flex items-center gap-1.5">
+              @for (slide of slides(); track slide.id; let index = $index) {
+                <button
+                  type="button"
+                  class="h-1.5 rounded-full transition-all"
+                  [class]="index === activeSlide() ? 'w-7 bg-saffron-400' : 'w-1.5 bg-cream-50/35 hover:bg-cream-50/60'"
+                  (click)="goToSlide(index)"
+                  [attr.aria-label]="'Go to banner ' + (index + 1)"
+                ></button>
+              }
+            </div>
+            <button
+              type="button"
+              class="grid h-9 w-9 place-items-center rounded-full border border-cream-50/20 text-cream-50 transition hover:bg-cream-50/10"
+              (click)="nextSlide()"
+              aria-label="Next banner"
+            >
+              <app-icon name="chevron-right" [size]="16" />
+            </button>
+          </div>
+        }
+      </div>
+
+      <div
+        class="absolute bottom-8 right-8 hidden w-56 rounded-3xl border border-cream-50/15 bg-cream-50/10 p-5 text-cream-50 backdrop-blur-xl lg:block animate-float"
+      >
+        <span class="grid h-10 w-10 place-items-center rounded-2xl bg-saffron-500 text-white">
+          <app-icon name="flame" [size]="19" />
+        </span>
+        <p class="mt-3 font-display text-lg font-semibold leading-tight">Made this week</p>
+        <p class="mt-1 text-[11px] leading-relaxed text-cream-100/65">
+          Fresh batches leave our kitchen every Tuesday &amp; Friday.
+        </p>
+        <div class="mt-4 flex items-center gap-2 border-t border-cream-50/15 pt-3 text-[10px] font-bold uppercase tracking-[0.16em] text-saffron-300">
+          <span class="h-1.5 w-1.5 rounded-full bg-saffron-400"></span>
+          Batch 018 &middot; now packing
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="relative z-10 -mt-1 pb-16 sm:pb-20">
+  <div class="container-x">
+    <div class="grid gap-px overflow-hidden rounded-3xl border border-brand-900/8 bg-brand-900/8 shadow-[0_20px_55px_-40px_rgba(20,52,43,0.5)] sm:grid-cols-2 lg:grid-cols-4">
+      @for (item of [
+        { icon: 'leaf', title: 'No preservatives', copy: 'Clean, honest ingredient lists' },
+        { icon: 'chef', title: 'Handmade batches', copy: 'Cooked in small quantities' },
+        { icon: 'truck', title: 'Free over ₹499', copy: 'Delivered across India' },
+        { icon: 'shield', title: 'Secure checkout', copy: 'Your details stay protected' }
+      ]; track item.title) {
+        <div class="flex items-center gap-3.5 bg-cream-50 px-5 py-5">
+          <span class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-brand-900/5 text-brand-700">
+            <app-icon [name]="item.icon" [size]="19" />
+          </span>
+          <div>
+            <p class="text-sm font-bold text-brand-950">{{ item.title }}</p>
+            <p class="mt-0.5 text-[11px] text-ink/45">{{ item.copy }}</p>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<section class="pb-20 sm:pb-24">
+  <div class="container-x">
+    <div class="flex flex-wrap items-end justify-between gap-5">
+      <div class="max-w-xl">
+        <p class="eyebrow"><span class="h-1.5 w-1.5 rounded-full bg-saffron-500"></span> Shop the kitchen</p>
+        <h2 class="section-title mt-3">Find your flavour</h2>
+        <p class="muted mt-3">
+          From tangy pickles to everyday masalas — explore the shelves of our little kitchen.
+        </p>
+      </div>
+      <a routerLink="/shop" class="btn-outline btn-sm">
+        View everything
+        <app-icon name="arrow-right" [size]="15" />
+      </a>
+    </div>
+
+    @if (catalog.loadingCategories() && !categoryCards().length) {
+      <div class="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-4">
+        @for (placeholder of [1, 2, 3, 4]; track placeholder) {
+          <div class="aspect-[4/5] animate-pulse rounded-[1.75rem] bg-brand-900/5"></div>
+        }
+      </div>
+    } @else if (categoryCards().length) {
+      <div class="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-4">
+        @for (category of categoryCards(); track category.id; let index = $index) {
+          <a
+            [routerLink]="['/shop']"
+            [queryParams]="{ category: category.id }"
+            class="group relative overflow-hidden rounded-[1.75rem] bg-brand-900 shadow-[0_22px_60px_-40px_rgba(20,52,43,0.6)]"
+            [class.lg:translate-y-6]="index % 2 === 1"
+          >
+            <img
+              [src]="category.image"
+              [alt]="category.name"
+              loading="lazy"
+              class="aspect-[4/5] w-full object-cover opacity-90 transition duration-700 group-hover:scale-105 group-hover:opacity-100"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-brand-950 via-brand-950/25 to-transparent"></div>
+            <span class="absolute left-4 top-4 grid h-10 w-10 place-items-center rounded-2xl bg-cream-50/95 text-xl shadow-sm">
+              {{ category.emoji }}
+            </span>
+            <div class="absolute inset-x-0 bottom-0 p-5 text-cream-50">
+              <h3 class="font-display text-lg font-semibold leading-tight">{{ category.name }}</h3>
+              <p class="mt-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-cream-100/65">
+                {{ category.count }} {{ category.count === 1 ? 'product' : 'products' }}
+              </p>
+              <span class="mt-3 inline-flex items-center gap-1.5 text-[11px] font-bold text-saffron-300">
+                Explore <app-icon name="arrow-right" [size]="13" />
+              </span>
+            </div>
+          </a>
+        }
+      </div>
+    } @else {
+      <div class="mt-10">
+        <app-empty-state
+          icon="layers"
+          title="The shelves are being stocked"
+          message="Our first collection is being prepared. Pull up a chair — something delicious is coming."
+          actionLabel="Browse the shop"
+          actionLink="/shop"
+        />
+      </div>
+    }
+  </div>
+</section>
+
+<section class="bg-cream-100/70 py-20 sm:py-24">
+  <div class="container-x">
+    <div class="flex flex-wrap items-end justify-between gap-5">
+      <div class="max-w-xl">
+        <p class="eyebrow"><span class="h-1.5 w-1.5 rounded-full bg-saffron-500"></span> Fresh from the kitchen</p>
+        <h2 class="section-title mt-3">Our bestsellers</h2>
+        <p class="muted mt-3">The jars that leave our shelves the fastest. Made often, loved often.</p>
+      </div>
+      <a routerLink="/shop" class="btn-outline btn-sm">
+        Shop all products
+        <app-icon name="arrow-right" [size]="15" />
+      </a>
+    </div>
+
+    @if (catalog.loadingProducts() && !featured().length) {
+      <div class="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        @for (placeholder of [1, 2, 3, 4]; track placeholder) {
+          <div class="h-96 animate-pulse rounded-[1.7rem] bg-brand-900/5"></div>
+        }
+      </div>
+    } @else if (featured().length) {
+      <div class="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        @for (product of featured(); track product.id) {
+          <app-product-card [product]="product" />
+        }
+      </div>
+    } @else {
+      <div class="mt-10">
+        <app-empty-state
+          icon="box"
+          title="New batches are on the way"
+          message="Products added in the admin studio will appear here automatically. Check back very soon."
+          actionLabel="Visit the shop"
+          actionLink="/shop"
+        />
+      </div>
+    }
+
+    @if (catalog.error()) {
+      <div class="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rose-200 bg-rose-50 px-5 py-4 text-sm text-rose-700">
+        <span>{{ catalog.error() }}</span>
+        <button type="button" class="btn-outline btn-xs" (click)="retry()">
+          <app-icon name="refresh" [size]="13" /> Retry
+        </button>
+      </div>
+    }
+  </div>
+</section>
+
+<section id="story" class="scroll-mt-28 py-20 sm:py-28">
+  <div class="container-x grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
+    <div class="relative">
+      <div class="overflow-hidden rounded-[2.25rem] bg-brand-100 shadow-[0_35px_80px_-45px_rgba(20,52,43,0.55)]">
+        <img [src]="storyImage" alt="Whole spices and ingredients at a market" class="aspect-[4/4.4] w-full object-cover" />
+      </div>
+      <div class="absolute -bottom-6 -right-2 w-52 rounded-3xl bg-brand-900 p-5 text-cream-50 shadow-xl sm:-right-6">
+        <p class="font-display text-3xl font-semibold text-saffron-300">25+</p>
+        <p class="mt-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-cream-100/60">
+          family recipes, still cooked by hand
+        </p>
+      </div>
+      <div class="absolute -left-3 top-6 hidden rounded-2xl bg-white px-4 py-3 shadow-lg sm:block">
+        <p class="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.16em] text-brand-900">
+          <app-icon name="check-circle" [size]="15" class="text-emerald-600" /> Since 1994
+        </p>
+      </div>
+    </div>
+
+    <div>
+      <p class="eyebrow"><span class="h-1.5 w-1.5 rounded-full bg-saffron-500"></span> Our story</p>
+      <h2 class="section-title mt-3">Food that remembers where it came from.</h2>
+      <p class="mt-4 text-sm leading-relaxed text-ink/60">
+        Vibhava Foods began at a kitchen table in Bengaluru, with a notebook of family recipes and a stubborn
+        belief that good food cannot be rushed. Every jar still starts with whole spices, seasonal produce and
+        the same patient techniques — sun, salt, time and a watchful eye.
+      </p>
+      <p class="mt-3 text-sm leading-relaxed text-ink/60">
+        We keep our batches small, our ingredient lists short and our flavours exactly where they belong:
+        somewhere between a childhood memory and tonight's dinner.
+      </p>
+
+      <div class="mt-7 grid gap-3 sm:grid-cols-2">
+        @for (point of [
+          'Whole spices, ground in-house',
+          'No artificial colours or preservatives',
+          'Seasonal produce from local farms',
+          'Packed and shipped by our own team'
+        ]; track point) {
+          <p class="flex items-start gap-2.5 text-sm text-ink/70">
+            <span class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-brand-900/8 text-brand-700">
+              <app-icon name="check" [size]="12" [strokeWidth]="2.4" />
+            </span>
+            {{ point }}
+          </p>
+        }
+      </div>
+
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a routerLink="/shop" class="btn-primary">
+          Taste the difference
+          <app-icon name="arrow-right" [size]="16" />
+        </a>
+        <a href="mailto:hello@vibhavafoods.com" class="btn-outline">Talk to our kitchen</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="values" class="scroll-mt-28 bg-brand-950 py-20 text-cream-50 sm:py-24">
+  <div class="container-x">
+    <div class="max-w-2xl">
+      <p class="eyebrow text-saffron-300">
+        <span class="h-1.5 w-1.5 rounded-full bg-saffron-400"></span> Why Vibhava
+      </p>
+      <h2 class="mt-3 font-display text-3xl font-semibold leading-tight text-cream-50 sm:text-4xl lg:text-[2.8rem]">
+        The little things we refuse to compromise.
+      </h2>
+    </div>
+
+    <div class="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      @for (value of values; track value.title; let index = $index) {
+        <div class="rounded-3xl border border-cream-50/10 bg-cream-50/[0.04] p-6 transition hover:border-saffron-400/40 hover:bg-cream-50/[0.07]">
+          <div class="flex items-center justify-between">
+            <span class="grid h-11 w-11 place-items-center rounded-2xl bg-saffron-500/15 text-saffron-300">
+              <app-icon [name]="value.icon" [size]="21" />
+            </span>
+            <span class="font-display text-2xl text-cream-50/15">0{{ index + 1 }}</span>
+          </div>
+          <h3 class="mt-5 font-display text-lg font-semibold text-cream-50">{{ value.title }}</h3>
+          <p class="mt-2 text-xs leading-relaxed text-cream-100/55">{{ value.copy }}</p>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<section class="py-20 sm:py-24">
+  <div class="container-x">
+    <div class="flex flex-wrap items-end justify-between gap-5">
+      <div class="max-w-xl">
+        <p class="eyebrow"><span class="h-1.5 w-1.5 rounded-full bg-saffron-500"></span> From our table</p>
+        <h2 class="section-title mt-3">Kind words from happy kitchens</h2>
+      </div>
+      <div class="flex items-center gap-2 rounded-full bg-white px-4 py-2 shadow-sm ring-1 ring-brand-900/8">
+        <app-stars [rating]="5" [size]="14" />
+        <span class="text-xs font-semibold text-ink/60">Loved across India</span>
+      </div>
+    </div>
+
+    <div class="mt-10 grid gap-5 md:grid-cols-3">
+      @for (testimonial of testimonials; track testimonial.name) {
+        <figure class="card flex h-full flex-col p-6">
+          <app-stars [rating]="testimonial.rating" [size]="15" />
+          <blockquote class="mt-4 flex-1 text-sm leading-relaxed text-ink/70">
+            &ldquo;{{ testimonial.quote }}&rdquo;
+          </blockquote>
+          <figcaption class="mt-5 flex items-center gap-3 border-t border-brand-900/8 pt-4">
+            <span class="grid h-9 w-9 place-items-center rounded-full bg-brand-900 text-[10px] font-bold text-cream-50">
+              {{ testimonial.name.split(' ')[0][0] }}{{ testimonial.name.split(' ')[1][0] }}
+            </span>
+            <span>
+              <span class="block text-sm font-semibold text-brand-950">{{ testimonial.name }}</span>
+              <span class="block text-[11px] text-ink/45">{{ testimonial.city }}</span>
+            </span>
+          </figcaption>
+        </figure>
+      }
+    </div>
+  </div>
+</section>
+
+<section class="pb-20 sm:pb-24">
+  <div class="container-x">
+    <div class="relative overflow-hidden rounded-[2rem] bg-brand-900 px-6 py-14 text-center shadow-[0_35px_80px_-45px_rgba(20,52,43,0.7)] sm:rounded-[2.5rem] sm:px-12 sm:py-20">
+      <img
+        src="https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=1600&q=80"
+        alt=""
+        loading="lazy"
+        class="absolute inset-0 h-full w-full object-cover opacity-25"
+      />
+      <div class="absolute inset-0 bg-gradient-to-r from-brand-950/90 via-brand-950/70 to-brand-950/90"></div>
+      <div class="relative mx-auto max-w-2xl">
+        <p class="eyebrow text-saffron-300"><span class="h-1.5 w-1.5 rounded-full bg-saffron-400"></span> Your table, upgraded</p>
+        <h2 class="mt-3 font-display text-3xl font-semibold leading-tight text-cream-50 sm:text-5xl">
+          Bring the taste of home to your table.
+        </h2>
+        <p class="mx-auto mt-4 max-w-lg text-sm leading-relaxed text-cream-100/65">
+          Free delivery on orders over ₹499. Every jar is packed fresh, sealed with care and sent straight
+          from our kitchen to yours.
+        </p>
+        <div class="mt-7 flex flex-wrap justify-center gap-3">
+          <a routerLink="/shop" class="btn-accent">
+            Start shopping
+            <app-icon name="arrow-right" [size]="16" />
+          </a>
+          <a routerLink="/" fragment="story" class="btn border border-cream-50/20 text-cream-50 hover:bg-cream-50/10">
+            Meet the kitchen
+          </a>
+        </div>
+        <p class="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[10px] font-bold uppercase tracking-[0.16em] text-cream-100/40">
+          <span class="flex items-center gap-1.5"><app-icon name="truck" [size]="13" /> 3–5 day delivery</span>
+          <span class="flex items-center gap-1.5"><app-icon name="shield" [size]="13" /> Secure checkout</span>
+          <span class="flex items-center gap-1.5"><app-icon name="leaf" [size]="13" /> No preservatives</span>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>

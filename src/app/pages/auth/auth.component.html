@@ -1,0 +1,256 @@
+<section class="relative overflow-hidden py-8 sm:py-12">
+  <div class="pointer-events-none absolute -left-32 top-16 h-80 w-80 rounded-full bg-saffron-200/25 blur-3xl"></div>
+  <div class="pointer-events-none absolute -right-24 bottom-0 h-80 w-80 rounded-full bg-brand-200/25 blur-3xl"></div>
+
+  <div class="container-x relative">
+    <div class="grid overflow-hidden rounded-[2rem] border border-brand-900/8 bg-white shadow-[0_40px_100px_-50px_rgba(20,52,43,0.45)] lg:grid-cols-2">
+      <div class="relative hidden min-h-[42rem] overflow-hidden bg-brand-950 lg:block">
+        <img [src]="image" alt="A warm bowl of homemade Indian food" class="absolute inset-0 h-full w-full object-cover opacity-70" />
+        <div class="absolute inset-0 bg-gradient-to-t from-brand-950 via-brand-950/55 to-brand-950/10"></div>
+        <div class="relative flex h-full flex-col justify-between p-10">
+          <app-logo [light]="true" />
+
+          <div>
+            <p class="eyebrow text-saffron-300"><span class="h-1.5 w-1.5 rounded-full bg-saffron-400"></span> Welcome to the table</p>
+            <h2 class="mt-3 max-w-sm font-display text-[2.6rem] font-semibold leading-[1.02] text-cream-50">
+              Good food tastes better when it feels like home.
+            </h2>
+            <p class="mt-4 max-w-sm text-sm leading-relaxed text-cream-100/65">
+              Sign in to track orders, save your favourites and share reviews with our little kitchen.
+            </p>
+
+            <div class="mt-8 grid max-w-sm grid-cols-3 gap-3">
+              @for (stat of [
+                { value: '25+', label: 'recipes' },
+                { value: '100%', label: 'natural' },
+                { value: '3–5', label: 'day delivery' }
+              ]; track stat.label) {
+                <div class="rounded-2xl border border-cream-50/12 bg-cream-50/5 px-3 py-3 text-center backdrop-blur">
+                  <p class="font-display text-xl font-semibold text-saffron-300">{{ stat.value }}</p>
+                  <p class="mt-0.5 text-[9px] font-bold uppercase tracking-[0.14em] text-cream-100/50">{{ stat.label }}</p>
+                </div>
+              }
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-cream-50/12 bg-cream-50/5 p-4 backdrop-blur">
+            <div class="flex items-center gap-1 text-saffron-400" aria-hidden="true">
+              @for (star of [1, 2, 3, 4, 5]; track star) {
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M11.53 2.3a.5.5 0 0 1 .94 0l2.3 5.51 5.91.5a.5.5 0 0 1 .28.88l-4.5 3.86 1.36 5.77a.5.5 0 0 1-.75.54L12 16.32l-5.07 3.04a.5.5 0 0 1-.75-.54l1.36-5.77-4.5-3.86a.5.5 0 0 1 .28-.88l5.91-.5Z" />
+                </svg>
+              }
+            </div>
+            <p class="mt-2 text-xs leading-relaxed text-cream-100/70">
+              &ldquo;The mango pickle disappeared in a week. Already ordering my second jar.&rdquo;
+            </p>
+            <p class="mt-2 text-[10px] font-bold uppercase tracking-[0.14em] text-cream-100/40">Ananya &middot; Bengaluru</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-6 py-10 sm:px-10 sm:py-12 lg:px-14">
+        <div class="mx-auto max-w-md">
+          <div class="lg:hidden">
+            <app-logo />
+          </div>
+
+          @if (auth.isLoggedIn()) {
+            <div class="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-brand-900/8 bg-cream-100/60 px-4 py-3 lg:mt-0">
+              <p class="text-xs text-ink/55">
+                Signed in as <span class="font-bold text-brand-950">{{ auth.user()?.username }}</span>
+              </p>
+              <a routerLink="/account" class="text-xs font-bold text-brand-900 underline decoration-saffron-400 decoration-2 underline-offset-4">
+                Go to account
+              </a>
+            </div>
+          }
+
+          <div class="mt-8 lg:mt-0">
+            <p class="eyebrow"><span class="h-1.5 w-1.5 rounded-full bg-saffron-500"></span> Your Vibhava account</p>
+            <h1 class="mt-3 font-display text-4xl font-semibold leading-tight text-brand-950">
+              {{ mode() === 'login' ? 'Welcome back.' : 'Join our table.' }}
+            </h1>
+            <p class="mt-2 text-sm leading-relaxed text-ink/55">
+              {{ mode() === 'login'
+                ? 'Sign in to see your orders, manage your details and review your favourites.'
+                : 'Create an account to check out faster and keep every order in one place.' }}
+            </p>
+          </div>
+
+          <div class="mt-7 grid grid-cols-2 gap-1 rounded-2xl bg-cream-100 p-1">
+            <button
+              type="button"
+              class="rounded-xl px-4 py-2.5 text-xs font-bold transition"
+              [class]="mode() === 'login' ? 'bg-white text-brand-950 shadow-sm' : 'text-ink/45 hover:text-brand-900'"
+              (click)="switchMode('login')"
+            >
+              Sign in
+            </button>
+            <button
+              type="button"
+              class="rounded-xl px-4 py-2.5 text-xs font-bold transition"
+              [class]="mode() === 'signup' ? 'bg-white text-brand-950 shadow-sm' : 'text-ink/45 hover:text-brand-900'"
+              (click)="switchMode('signup')"
+            >
+              Create account
+            </button>
+          </div>
+
+          @if (error()) {
+            <div class="mt-5 flex items-start gap-2.5 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700">
+              <app-icon name="alert" [size]="16" class="mt-0.5 shrink-0" />
+              {{ error() }}
+            </div>
+          }
+
+          @if (mode() === 'login') {
+            <form class="mt-6 space-y-4" [formGroup]="loginForm" (submit)="submitLogin(); $event.preventDefault()" novalidate>
+              <div>
+                <label class="label" for="login-username">Username</label>
+                <input
+                  id="login-username"
+                  class="input"
+                  formControlName="username"
+                  autocomplete="username"
+                  placeholder="Your username"
+                />
+                @if (loginField.username.touched && loginField.username.invalid) {
+                  <p class="mt-1 text-[10px] font-medium text-rose-600">Username is required.</p>
+                }
+              </div>
+
+              <div>
+                <label class="label" for="login-password">Password</label>
+                <div class="relative">
+                  <input
+                    id="login-password"
+                    [type]="showLoginPassword() ? 'text' : 'password'"
+                    class="input pr-11"
+                    formControlName="password"
+                    autocomplete="current-password"
+                    placeholder="Your password"
+                  />
+                  <button
+                    type="button"
+                    class="absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full text-ink/35 transition hover:bg-brand-900/5 hover:text-brand-900"
+                    (click)="showLoginPassword.set(!showLoginPassword())"
+                    [attr.aria-label]="showLoginPassword() ? 'Hide password' : 'Show password'"
+                  >
+                    <app-icon [name]="showLoginPassword() ? 'eye-off' : 'eye'" [size]="17" />
+                  </button>
+                </div>
+                @if (loginField.password.touched && loginField.password.invalid) {
+                  <p class="mt-1 text-[10px] font-medium text-rose-600">Password is required.</p>
+                }
+              </div>
+
+              <button type="submit" class="btn-primary w-full" [disabled]="loading()">
+                @if (loading()) {
+                  Signing in…
+                } @else {
+                  Sign in <app-icon name="arrow-right" [size]="16" />
+                }
+              </button>
+            </form>
+
+            <div class="mt-5 flex items-start gap-3 rounded-2xl border border-brand-900/8 bg-cream-100/60 p-4">
+              <span class="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-white text-brand-700 shadow-sm">
+                <app-icon name="lock" [size]="15" />
+              </span>
+              <div>
+                <p class="text-[11px] font-bold text-brand-950">First time here?</p>
+                <p class="mt-0.5 text-[11px] leading-relaxed text-ink/50">
+                  The default admin account is <span class="font-semibold text-brand-900">admin</span> /
+                  <span class="font-semibold text-brand-900">admin123</span>. You will be asked to change it after signing in.
+                </p>
+              </div>
+            </div>
+
+            <p class="mt-6 text-center text-xs text-ink/45">
+              New to Vibhava Foods?
+              <button type="button" class="font-bold text-brand-900 underline decoration-saffron-400 decoration-2 underline-offset-4" (click)="switchMode('signup')">
+                Create an account
+              </button>
+            </p>
+          } @else {
+            <form class="mt-6 space-y-4" [formGroup]="signupForm" (submit)="submitSignup(); $event.preventDefault()" novalidate>
+              <div>
+                <label class="label" for="signup-username">Username</label>
+                <input
+                  id="signup-username"
+                  class="input"
+                  formControlName="username"
+                  autocomplete="username"
+                  placeholder="Choose a username"
+                />
+                @if (signupField.username.touched && signupField.username.invalid) {
+                  <p class="mt-1 text-[10px] font-medium text-rose-600">Use 3–50 characters.</p>
+                }
+              </div>
+
+              <div>
+                <label class="label" for="signup-email">Email address</label>
+                <input
+                  id="signup-email"
+                  type="email"
+                  class="input"
+                  formControlName="email"
+                  autocomplete="email"
+                  placeholder="you@example.com"
+                />
+                @if (signupField.email.touched && signupField.email.invalid) {
+                  <p class="mt-1 text-[10px] font-medium text-rose-600">Enter a valid email address.</p>
+                }
+              </div>
+
+              <div>
+                <label class="label" for="signup-password">Password</label>
+                <div class="relative">
+                  <input
+                    id="signup-password"
+                    [type]="showSignupPassword() ? 'text' : 'password'"
+                    class="input pr-11"
+                    formControlName="password"
+                    autocomplete="new-password"
+                    placeholder="At least 6 characters"
+                  />
+                  <button
+                    type="button"
+                    class="absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full text-ink/35 transition hover:bg-brand-900/5 hover:text-brand-900"
+                    (click)="showSignupPassword.set(!showSignupPassword())"
+                    [attr.aria-label]="showSignupPassword() ? 'Hide password' : 'Show password'"
+                  >
+                    <app-icon [name]="showSignupPassword() ? 'eye-off' : 'eye'" [size]="17" />
+                  </button>
+                </div>
+                @if (signupField.password.touched && signupField.password.invalid) {
+                  <p class="mt-1 text-[10px] font-medium text-rose-600">Password must be 6–100 characters.</p>
+                }
+              </div>
+
+              <button type="submit" class="btn-primary w-full" [disabled]="loading()">
+                @if (loading()) {
+                  Creating account…
+                } @else {
+                  Create my account <app-icon name="arrow-right" [size]="16" />
+                }
+              </button>
+
+              <p class="text-center text-[10px] leading-relaxed text-ink/35">
+                By creating an account you agree to our terms and privacy policy.
+              </p>
+            </form>
+
+            <p class="mt-6 text-center text-xs text-ink/45">
+              Already have an account?
+              <button type="button" class="font-bold text-brand-900 underline decoration-saffron-400 decoration-2 underline-offset-4" (click)="switchMode('login')">
+                Sign in
+              </button>
+            </p>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

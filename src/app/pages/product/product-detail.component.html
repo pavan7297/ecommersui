@@ -1,0 +1,409 @@
+@if (loading()) {
+  <section class="container-x py-12">
+    <div class="grid gap-10 lg:grid-cols-2">
+      <div class="aspect-square animate-pulse rounded-[2rem] bg-brand-900/5"></div>
+      <div class="space-y-4 py-4">
+        <div class="h-4 w-32 animate-pulse rounded-full bg-brand-900/5"></div>
+        <div class="h-12 w-3/4 animate-pulse rounded-full bg-brand-900/5"></div>
+        <div class="h-5 w-1/2 animate-pulse rounded-full bg-brand-900/5"></div>
+        <div class="h-24 animate-pulse rounded-2xl bg-brand-900/5"></div>
+        <div class="h-14 w-52 animate-pulse rounded-full bg-brand-900/5"></div>
+      </div>
+    </div>
+  </section>
+} @else if (error() || !product()) {
+  <section class="container-x py-20">
+    <app-empty-state
+      icon="box"
+      title="This jar is not on the shelf"
+      message="The product may have been removed or the link is incorrect. Browse the rest of the pantry instead."
+      actionLabel="Back to the shop"
+      actionLink="/shop"
+    />
+  </section>
+} @else if (product(); as item) {
+  <section class="border-b border-brand-900/8 bg-cream-100/50 py-4">
+    <div class="container-x">
+      <nav class="flex flex-wrap items-center gap-2 text-[11px] font-semibold text-ink/40" aria-label="Breadcrumb">
+        <a routerLink="/" class="transition hover:text-brand-900">Home</a>
+        <app-icon name="chevron-right" [size]="12" />
+        <a routerLink="/shop" class="transition hover:text-brand-900">Shop</a>
+        <app-icon name="chevron-right" [size]="12" />
+        <a
+          [routerLink]="['/shop']"
+          [queryParams]="{ category: item.categoryId }"
+          class="transition hover:text-brand-900"
+        >
+          {{ item.categoryName }}
+        </a>
+        <app-icon name="chevron-right" [size]="12" />
+        <span class="max-w-[16rem] truncate text-brand-900">{{ item.name }}</span>
+      </nav>
+    </div>
+  </section>
+
+  <section class="py-8 sm:py-12">
+    <div class="container-x grid gap-10 lg:grid-cols-[1.05fr_1fr] lg:gap-14">
+      <div class="lg:sticky lg:top-28 lg:self-start">
+        <div class="group relative overflow-hidden rounded-[2rem] bg-brand-100 shadow-[0_30px_80px_-45px_rgba(20,52,43,0.55)]">
+          <img
+            [src]="image()"
+            [alt]="item.name"
+            class="aspect-square w-full object-cover transition duration-700 group-hover:scale-[1.02]"
+            (error)="imageFailed.set(true)"
+          />
+          <div class="absolute left-5 top-5 flex flex-col gap-2">
+            <span class="w-fit rounded-full bg-white/95 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-brand-900 backdrop-blur">
+              {{ item.categoryName }}
+            </span>
+            @if (item.subCategoryName) {
+              <span class="w-fit rounded-full bg-brand-950/70 px-3 py-1.5 text-[10px] font-semibold text-cream-50 backdrop-blur">
+                {{ item.subCategoryName }}
+              </span>
+            }
+          </div>
+          @if (!inStock()) {
+            <div class="absolute inset-0 grid place-items-center bg-brand-950/45">
+              <span class="rounded-full bg-white px-6 py-3 text-sm font-bold uppercase tracking-[0.16em] text-brand-950">
+                Sold out
+              </span>
+            </div>
+          }
+          <div class="absolute bottom-5 left-5 flex items-center gap-2 rounded-full bg-cream-50/95 px-3.5 py-2 text-[10px] font-bold uppercase tracking-[0.14em] text-brand-900 shadow-sm backdrop-blur">
+            <app-icon name="chef" [size]="14" /> Small batch
+          </div>
+        </div>
+
+        <div class="mt-4 grid grid-cols-3 gap-3">
+          <div class="flex items-center gap-2 rounded-2xl border border-brand-900/8 bg-white px-3 py-3">
+            <app-icon name="leaf" [size]="17" class="text-brand-700" />
+            <span class="text-[10px] font-semibold leading-tight text-ink/55">No preservatives</span>
+          </div>
+          <div class="flex items-center gap-2 rounded-2xl border border-brand-900/8 bg-white px-3 py-3">
+            <app-icon name="truck" [size]="17" class="text-brand-700" />
+            <span class="text-[10px] font-semibold leading-tight text-ink/55">Ships in 3–5 days</span>
+          </div>
+          <div class="flex items-center gap-2 rounded-2xl border border-brand-900/8 bg-white px-3 py-3">
+            <app-icon name="shield" [size]="17" class="text-brand-700" />
+            <span class="text-[10px] font-semibold leading-tight text-ink/55">Secure checkout</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="py-1">
+        <div class="flex flex-wrap items-center gap-3">
+          <a
+            [routerLink]="['/shop']"
+            [queryParams]="{ category: item.categoryId }"
+            class="text-[10px] font-bold uppercase tracking-[0.18em] text-saffron-600 transition hover:text-saffron-700"
+          >
+            {{ item.categoryName }}
+          </a>
+          @if (reviews().length) {
+            <span class="h-1 w-1 rounded-full bg-ink/20"></span>
+            <span class="flex items-center gap-1.5 text-[11px] font-semibold text-ink/55">
+              <app-stars [rating]="averageRating()" [size]="13" />
+              {{ averageRating().toFixed(1) }} &middot; {{ reviews().length }}
+              {{ reviews().length === 1 ? 'review' : 'reviews' }}
+            </span>
+          }
+        </div>
+
+        <h1 class="mt-3 font-display text-4xl font-semibold leading-[1.03] text-brand-950 sm:text-5xl">
+          {{ item.name }}
+        </h1>
+
+        @if (item.weight) {
+          <p class="mt-2 text-xs font-semibold uppercase tracking-[0.16em] text-ink/40">
+            Net weight &middot; {{ item.weight }}
+          </p>
+        }
+
+        <p class="mt-5 text-sm leading-relaxed text-ink/60">
+          {{ item.description || 'A small-batch favourite from the Vibhava kitchen, made with whole ingredients and plenty of patience.' }}
+        </p>
+
+        <div class="mt-7 flex flex-wrap items-end justify-between gap-4 border-y border-brand-900/8 py-5">
+          <div>
+            <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-ink/35">Our price</p>
+            <p class="mt-1 font-display text-4xl font-semibold text-brand-950">
+              {{ item.price | currency: 'INR' : 'symbol' : '1.0-0' }}
+            </p>
+            <p class="mt-1 text-[11px] text-ink/40">Inclusive of all taxes</p>
+          </div>
+          <span
+            class="inline-flex items-center gap-2 rounded-full px-3 py-2 text-[11px] font-bold"
+            [class]="inStock() ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'"
+          >
+            <span class="h-1.5 w-1.5 rounded-full" [class]="inStock() ? 'bg-emerald-500' : 'bg-rose-500'"></span>
+            {{ inStock() ? 'In stock, ready to pack' : 'Currently sold out' }}
+          </span>
+        </div>
+
+        @if (inStock() && item.inventoryCount <= 5) {
+          <p class="mt-3 text-[11px] font-semibold text-saffron-600">
+            Only {{ item.inventoryCount }} left in this batch.
+          </p>
+        }
+
+        @if (inStock()) {
+          <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div class="flex items-center justify-between rounded-full border border-brand-900/12 bg-white p-1.5 sm:w-36">
+              <button
+                type="button"
+                class="grid h-9 w-9 place-items-center rounded-full text-brand-900 transition hover:bg-brand-900/5 disabled:opacity-30"
+                (click)="setQuantity(quantity() - 1)"
+                [disabled]="quantity() <= 1"
+                aria-label="Decrease quantity"
+              >
+                <app-icon name="minus" [size]="16" />
+              </button>
+              <span class="min-w-8 text-center text-sm font-bold text-brand-950">{{ quantity() }}</span>
+              <button
+                type="button"
+                class="grid h-9 w-9 place-items-center rounded-full text-brand-900 transition hover:bg-brand-900/5"
+                (click)="setQuantity(quantity() + 1)"
+                [disabled]="quantity() >= maxQuantity()"
+                aria-label="Increase quantity"
+              >
+                <app-icon name="plus" [size]="16" />
+              </button>
+            </div>
+
+            <button type="button" class="btn-primary flex-1" (click)="addToCart()">
+              <app-icon name="bag" [size]="17" /> Add to cart
+            </button>
+            <button type="button" class="btn-accent flex-1" (click)="addToCart(true)">
+              Buy now <app-icon name="arrow-right" [size]="16" />
+            </button>
+          </div>
+        } @else {
+          <button type="button" class="btn-outline mt-6 w-full" disabled>
+            <app-icon name="clock" [size]="17" /> Restocking soon
+          </button>
+        }
+
+        <div class="mt-7 grid gap-3 sm:grid-cols-2">
+          <div class="flex items-start gap-3 rounded-2xl bg-cream-100/70 p-4">
+            <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white text-brand-700 shadow-sm">
+              <app-icon name="truck" [size]="17" />
+            </span>
+            <div>
+              <p class="text-xs font-bold text-brand-950">Free delivery over ₹499</p>
+              <p class="mt-0.5 text-[11px] leading-relaxed text-ink/45">Dispatched within 1–2 working days.</p>
+            </div>
+          </div>
+          <div class="flex items-start gap-3 rounded-2xl bg-cream-100/70 p-4">
+            <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white text-brand-700 shadow-sm">
+              <app-icon name="chef" [size]="17" />
+            </span>
+            <div>
+              <p class="text-xs font-bold text-brand-950">Packed by our kitchen</p>
+              <p class="mt-0.5 text-[11px] leading-relaxed text-ink/45">Sealed fresh, with care in every jar.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-9 rounded-3xl border border-brand-900/8 bg-white">
+          <div class="no-scrollbar flex items-center gap-1 overflow-x-auto border-b border-brand-900/8 p-2">
+            @for (tab of [
+              { id: 'story', label: 'The full story' },
+              { id: 'reviews', label: 'Reviews (' + reviews().length + ')' },
+              { id: 'care', label: 'Storage & care' }
+            ]; track tab.id) {
+              <button
+                type="button"
+                class="shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition"
+                [class]="activeTab() === tab.id ? 'bg-brand-900 text-cream-50' : 'text-ink/50 hover:bg-brand-900/5 hover:text-brand-900'"
+                (click)="activeTab.set($any(tab.id))"
+              >
+                {{ tab.label }}
+              </button>
+            }
+          </div>
+
+          <div class="p-5 sm:p-6">
+            @switch (activeTab()) {
+              @case ('story') {
+                <div class="space-y-4 text-sm leading-relaxed text-ink/65">
+                  <p>
+                    {{ item.description || 'This recipe comes straight from the Vibhava family notebook — simple ingredients, generous patience and a careful hand.' }}
+                  </p>
+                  <p>
+                    Every batch is prepared in our Bengaluru kitchen using whole spices, seasonal produce and
+                    traditional techniques. We keep the ingredient list short and the flavour deep, so you can
+                    taste exactly what went into the jar.
+                  </p>
+                  <div class="grid gap-2 pt-1 sm:grid-cols-2">
+                    @for (detail of [
+                      'Category: ' + item.categoryName,
+                      'Range: ' + (item.subCategoryName || 'Signature'),
+                      'Net weight: ' + (item.weight || '—'),
+                      'Made in: Bengaluru, India'
+                    ]; track detail) {
+                      <p class="flex items-center gap-2 text-xs font-medium text-ink/55">
+                        <span class="h-1.5 w-1.5 rounded-full bg-saffron-500"></span>{{ detail }}
+                      </p>
+                    }
+                  </div>
+                </div>
+              }
+              @case ('reviews') {
+                <div>
+                  <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <p class="font-display text-2xl font-semibold text-brand-950">
+                        {{ averageRating().toFixed(1) }} <span class="text-sm font-medium text-ink/40">/ 5</span>
+                      </p>
+                      <div class="mt-1 flex items-center gap-2">
+                        <app-stars [rating]="averageRating()" [size]="15" />
+                        <span class="text-[11px] text-ink/45">
+                          {{ reviews().length }} {{ reviews().length === 1 ? 'review' : 'reviews' }}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  @if (reviews().length) {
+                    <div class="mt-5 space-y-4">
+                      @for (review of reviews(); track review.id) {
+                        <article class="rounded-2xl border border-brand-900/8 bg-cream-50/70 p-4">
+                          <div class="flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-2.5">
+                              <span class="grid h-8 w-8 place-items-center rounded-full bg-brand-900 text-[10px] font-bold text-cream-50">
+                                {{ initials(review.username) }}
+                              </span>
+                              <div>
+                                <p class="text-xs font-bold text-brand-950">{{ review.username }}</p>
+                                <p class="text-[10px] text-ink/40">{{ review.createdAt | date: 'd MMM y' }}</p>
+                              </div>
+                            </div>
+                            <app-stars [rating]="review.rating" [size]="12" />
+                          </div>
+                          @if (review.comment) {
+                            <p class="mt-3 text-xs leading-relaxed text-ink/65">{{ review.comment }}</p>
+                          }
+                        </article>
+                      }
+                    </div>
+                  } @else {
+                    <p class="mt-5 rounded-2xl bg-cream-100/60 px-4 py-6 text-center text-xs text-ink/45">
+                      No reviews yet. Be the first to tell us what you think.
+                    </p>
+                  }
+
+                  <div class="mt-6 rounded-2xl border border-brand-900/8 bg-white p-4">
+                    <p class="text-sm font-bold text-brand-950">Write a review</p>
+                    @if (auth.isLoggedIn()) {
+                      <p class="mt-1 text-[11px] text-ink/45">
+                        Signed in as <span class="font-semibold text-brand-900">{{ auth.user()?.username }}</span>. One review per product.
+                      </p>
+                      <div class="mt-3 flex items-center gap-1">
+                        @for (star of [1, 2, 3, 4, 5]; track star) {
+                          <button
+                            type="button"
+                            class="text-saffron-500 transition hover:scale-110"
+                            (click)="setRating(star)"
+                            [attr.aria-label]="'Rate ' + star + ' out of 5'"
+                          >
+                            <svg
+                              width="24"
+                              height="24"
+                              viewBox="0 0 24 24"
+                              [attr.fill]="star <= reviewRating() ? 'currentColor' : 'none'"
+                              stroke="currentColor"
+                              stroke-width="1.5"
+                            >
+                              <path
+                                d="M11.53 2.3a.5.5 0 0 1 .94 0l2.3 5.51 5.91.5a.5.5 0 0 1 .28.88l-4.5 3.86 1.36 5.77a.5.5 0 0 1-.75.54L12 16.32l-5.07 3.04a.5.5 0 0 1-.75-.54l1.36-5.77-4.5-3.86a.5.5 0 0 1 .28-.88l5.91-.5Z"
+                              />
+                            </svg>
+                          </button>
+                        }
+                        <span class="ml-1 text-[11px] font-semibold text-ink/45">{{ reviewRating() }}/5</span>
+                      </div>
+                      <textarea
+                        class="input mt-3 min-h-24 resize-y"
+                        [(ngModel)]="reviewComment"
+                        name="reviewComment"
+                        placeholder="What did you think of this product? (optional)"
+                      ></textarea>
+                      @if (reviewError()) {
+                        <p class="mt-2 rounded-xl bg-rose-50 px-3 py-2 text-[11px] font-medium text-rose-700">
+                          {{ reviewError() }}
+                        </p>
+                      }
+                      <button type="button" class="btn-primary btn-sm mt-3" (click)="submitReview()" [disabled]="submittingReview()">
+                        @if (submittingReview()) {
+                          Posting…
+                        } @else {
+                          Post review <app-icon name="arrow-right" [size]="14" />
+                        }
+                      </button>
+                    } @else {
+                      <p class="mt-2 text-xs leading-relaxed text-ink/50">
+                        Sign in to share your experience with this jar.
+                      </p>
+                      <a [routerLink]="['/auth']" [queryParams]="{ returnUrl: '/product/' + item.id }" class="btn-outline btn-sm mt-3">
+                        Sign in to review
+                      </a>
+                    }
+                  </div>
+                </div>
+              }
+              @case ('care') {
+                <div class="space-y-4 text-sm leading-relaxed text-ink/65">
+                  <p class="flex items-start gap-2.5">
+                    <span class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-brand-900/8 text-brand-700">
+                      <app-icon name="check" [size]="12" [strokeWidth]="2.4" />
+                    </span>
+                    Store in a cool, dry place away from direct sunlight.
+                  </p>
+                  <p class="flex items-start gap-2.5">
+                    <span class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-brand-900/8 text-brand-700">
+                      <app-icon name="check" [size]="12" [strokeWidth]="2.4" />
+                    </span>
+                    Always use a clean, dry spoon to keep the jar fresh.
+                  </p>
+                  <p class="flex items-start gap-2.5">
+                    <span class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-brand-900/8 text-brand-700">
+                      <app-icon name="check" [size]="12" [strokeWidth]="2.4" />
+                    </span>
+                    Refrigerate after opening and enjoy within the period printed on the label.
+                  </p>
+                  <p class="flex items-start gap-2.5">
+                    <span class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-brand-900/8 text-brand-700">
+                      <app-icon name="check" [size]="12" [strokeWidth]="2.4" />
+                    </span>
+                    Natural separation of oils or spices is normal — give it a gentle stir.
+                  </p>
+                </div>
+              }
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  @if (related().length) {
+    <section class="border-t border-brand-900/8 bg-cream-100/50 py-16">
+      <div class="container-x">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p class="eyebrow"><span class="h-1.5 w-1.5 rounded-full bg-saffron-500"></span> Goes well with</p>
+            <h2 class="section-title mt-2">More from {{ item.categoryName }}</h2>
+          </div>
+          <a [routerLink]="['/shop']" [queryParams]="{ category: item.categoryId }" class="btn-outline btn-sm">
+            View the range <app-icon name="arrow-right" [size]="15" />
+          </a>
+        </div>
+        <div class="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          @for (relatedProduct of related(); track relatedProduct.id) {
+            <app-product-card [product]="relatedProduct" />
+          }
+        </div>
+      </div>
+    </section>
+  }
+}

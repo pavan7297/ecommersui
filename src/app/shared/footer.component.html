@@ -1,0 +1,148 @@
+<footer class="relative overflow-hidden bg-brand-950 text-cream-100">
+  <div
+    class="pointer-events-none absolute -right-40 -top-40 h-96 w-96 rounded-full bg-saffron-500/10 blur-3xl"
+  ></div>
+  <div
+    class="pointer-events-none absolute -bottom-48 left-0 h-96 w-96 rounded-full bg-brand-500/10 blur-3xl"
+  ></div>
+
+  <div class="relative">
+    <div class="container-x grid gap-12 py-16 lg:grid-cols-[1.15fr_0.8fr_0.7fr_0.7fr]">
+      <div>
+        <app-logo [light]="true" />
+        <p class="mt-5 max-w-sm text-sm leading-relaxed text-cream-100/65">
+          Small-batch Indian pickles, spice blends, snacks and sweets. Made with honest ingredients,
+          family recipes and a whole lot of patience.
+        </p>
+
+        <div class="mt-6 space-y-2.5 text-sm text-cream-100/70">
+          <a href="mailto:hello@vibhavafoods.com" class="flex items-center gap-2.5 transition hover:text-saffron-300">
+            <app-icon name="mail" [size]="16" /> hello@vibhavafoods.com
+          </a>
+          <a href="tel:+919876543210" class="flex items-center gap-2.5 transition hover:text-saffron-300">
+            <app-icon name="phone" [size]="16" /> +91 98765 43210
+          </a>
+          <p class="flex items-center gap-2.5">
+            <app-icon name="map-pin" [size]="16" /> Bengaluru, Karnataka, India
+          </p>
+        </div>
+
+        <div class="mt-6 flex items-center gap-2">
+          <a
+            href="https://www.instagram.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="grid h-9 w-9 place-items-center rounded-full border border-cream-100/15 text-cream-100/70 transition hover:border-saffron-400 hover:text-saffron-300"
+            aria-label="Vibhava Foods on Instagram"
+          >
+            <app-icon name="instagram" [size]="16" />
+          </a>
+          <a
+            href="https://www.facebook.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="grid h-9 w-9 place-items-center rounded-full border border-cream-100/15 text-cream-100/70 transition hover:border-saffron-400 hover:text-saffron-300"
+            aria-label="Vibhava Foods on Facebook"
+          >
+            <app-icon name="facebook" [size]="16" />
+          </a>
+          <a
+            href="https://www.youtube.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="grid h-9 w-9 place-items-center rounded-full border border-cream-100/15 text-cream-100/70 transition hover:border-saffron-400 hover:text-saffron-300"
+            aria-label="Vibhava Foods on YouTube"
+          >
+            <app-icon name="youtube" [size]="16" />
+          </a>
+        </div>
+      </div>
+
+      <div>
+        <h3 class="text-[11px] font-bold uppercase tracking-[0.2em] text-saffron-300">Shop</h3>
+        <ul class="mt-5 space-y-2.5 text-sm text-cream-100/65">
+          <li>
+            <a routerLink="/shop" class="transition hover:text-cream-50">Everything</a>
+          </li>
+          @for (category of topCategories(); track category.id) {
+            <li>
+              <a
+                [routerLink]="['/shop']"
+                [queryParams]="{ category: category.id }"
+                class="transition hover:text-cream-50"
+              >
+                {{ categoryEmoji(category.name) }} {{ category.name }}
+              </a>
+            </li>
+          }
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="text-[11px] font-bold uppercase tracking-[0.2em] text-saffron-300">Company</h3>
+        <ul class="mt-5 space-y-2.5 text-sm text-cream-100/65">
+          <li>
+            <a routerLink="/" fragment="story" class="transition hover:text-cream-50">Our story</a>
+          </li>
+          <li>
+            <a routerLink="/" fragment="values" class="transition hover:text-cream-50">Why Vibhava</a>
+          </li>
+          <li>
+            <a href="mailto:hello@vibhavafoods.com" class="transition hover:text-cream-50">Contact us</a>
+          </li>
+          <li>
+            <a routerLink="/account" class="transition hover:text-cream-50">My orders</a>
+          </li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="text-[11px] font-bold uppercase tracking-[0.2em] text-saffron-300">Join our table</h3>
+        <p class="mt-5 text-sm leading-relaxed text-cream-100/65">
+          Recipes, kitchen notes and first access to new batches. No noise, just good food.
+        </p>
+        <form class="mt-4" (submit)="subscribe($event)">
+          <label class="sr-only" for="newsletter-email">Email address</label>
+          <div class="flex overflow-hidden rounded-full border border-cream-100/15 bg-white/5 p-1">
+            <input
+              id="newsletter-email"
+              type="email"
+              name="newsletterEmail"
+              [(ngModel)]="newsletterEmail"
+              placeholder="you@example.com"
+              class="w-full bg-transparent px-4 text-sm text-cream-50 outline-none placeholder:text-cream-100/35"
+              required
+            />
+            <button
+              type="submit"
+              class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-saffron-500 text-white transition hover:bg-saffron-400"
+              aria-label="Subscribe to the newsletter"
+            >
+              <app-icon name="arrow-right" [size]="16" />
+            </button>
+          </div>
+        </form>
+        <p class="mt-3 flex items-center gap-2 text-[11px] text-cream-100/40">
+          <app-icon name="shield" [size]="13" /> We never share your details.
+        </p>
+      </div>
+    </div>
+
+    <div class="border-t border-cream-100/10">
+      <div
+        class="container-x flex flex-col items-center justify-between gap-3 py-5 text-center text-[11px] text-cream-100/45 sm:flex-row sm:text-left"
+      >
+        <p>&copy; {{ year }} Vibhava Foods. All rights reserved.</p>
+        <p class="flex flex-wrap items-center justify-center gap-1.5">
+          <span class="rounded-full border border-cream-100/15 px-2.5 py-1">FSSAI mindful</span>
+          <span class="rounded-full border border-cream-100/15 px-2.5 py-1">UPI</span>
+          <span class="rounded-full border border-cream-100/15 px-2.5 py-1">Cards</span>
+          <span class="rounded-full border border-cream-100/15 px-2.5 py-1">Cash on delivery</span>
+        </p>
+        <p class="flex items-center gap-1.5">
+          Made with <span class="text-saffron-400"><app-icon name="heart" [size]="13" /></span> in India
+        </p>
+      </div>
+    </div>
+  </div>
+</footer>

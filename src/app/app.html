@@ -1,0 +1,18 @@
+@if (serverStatus.offline()) {
+  <div
+    class="fixed inset-x-0 top-0 z-[100] bg-rose-600 text-white shadow-[0_8px_24px_-12px_rgba(120,10,25,0.7)]"
+    role="alert"
+    aria-live="assertive"
+  >
+    <div class="container-x flex h-9 items-center justify-center gap-2 text-[11px] font-bold uppercase tracking-[0.16em] sm:text-xs">
+      <app-icon name="alert" [size]="15" />
+      <span>Server is not reachable</span>
+      <span class="hidden font-medium normal-case tracking-normal opacity-80 sm:inline">
+        &mdash; check your connection or start the backend, we'll retry automatically
+      </span>
+    </div>
+  </div>
+}
+
+<router-outlet />
+<app-theme-switcher />

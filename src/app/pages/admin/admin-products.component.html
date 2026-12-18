@@ -1,0 +1,203 @@
+<section class="flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <p class="eyebrow"><span class="h-1.5 w-1.5 rounded-full bg-saffron-500"></span> Catalogue</p>
+    <h1 class="mt-2 font-display text-3xl font-semibold text-brand-950 sm:text-4xl">Products</h1>
+    <p class="mt-1.5 text-sm text-ink/55">
+      {{ catalog.products().length }} products live. Add a new jar to the storefront.
+    </p>
+  </div>
+  <div class="flex items-center gap-2">
+    <button type="button" class="btn-outline btn-sm" (click)="catalog.loadProducts()" [disabled]="catalog.loadingProducts()">
+      <app-icon name="refresh" [size]="14" /> Refresh
+    </button>
+    <button type="button" class="btn-primary btn-sm" (click)="openForm()">
+      <app-icon name="plus" [size]="15" /> Add product
+    </button>
+  </div>
+</section>
+
+@if (showForm()) {
+  <section class="card mt-6 overflow-hidden">
+    <div class="flex items-center justify-between gap-3 border-b border-brand-900/8 bg-cream-100/50 px-5 py-4">
+      <div>
+        <h2 class="font-display text-lg font-semibold text-brand-950">
+          {{ editingProduct() ? 'Edit product' : 'New product' }}
+        </h2>
+        <p class="mt-0.5 text-[11px] text-ink/45">
+          {{ editingProduct() ? 'Changes go live as soon as you save.' : 'It appears on the storefront as soon as you save.' }}
+        </p>
+      </div>
+      <button type="button" class="grid h-8 w-8 place-items-center rounded-full text-ink/40 transition hover:bg-brand-900/5 hover:text-brand-900" (click)="closeForm()" aria-label="Close form">
+        <app-icon name="x" [size]="17" />
+      </button>
+    </div>
+
+    <form class="grid gap-4 p-5 sm:grid-cols-2" [formGroup]="form" (submit)="submit(); $event.preventDefault()" novalidate>
+      <div class="sm:col-span-2">
+        <label class="label" for="product-name">Product name</label>
+        <input id="product-name" class="input" formControlName="name" placeholder="Mango pickle, 400g" />
+        @if (field.name.touched && field.name.invalid) {
+          <p class="mt-1 text-[10px] font-medium text-rose-600">A product name is required.</p>
+        }
+      </div>
+
+      <div class="sm:col-span-2">
+        <label class="label" for="product-description">Description</label>
+        <textarea id="product-description" class="input min-h-24 resize-y" formControlName="description" placeholder="What makes this jar special?"></textarea>
+      </div>
+
+      <div>
+        <label class="label" for="product-price">Price (₹)</label>
+        <input id="product-price" type="number" min="1" step="1" class="input" formControlName="price" />
+        @if (field.price.touched && field.price.invalid) {
+          <p class="mt-1 text-[10px] font-medium text-rose-600">Enter a price greater than zero.</p>
+        }
+      </div>
+
+      <div>
+        <label class="label" for="product-weight">Weight / pack size</label>
+        <input id="product-weight" class="input" formControlName="weight" placeholder="400 g" />
+      </div>
+
+      <div>
+        <label class="label" for="product-inventory">Inventory count</label>
+        <input id="product-inventory" type="number" min="0" step="1" class="input" formControlName="inventoryCount" />
+        @if (field.inventoryCount.touched && field.inventoryCount.invalid) {
+          <p class="mt-1 text-[10px] font-medium text-rose-600">Enter a count of zero or more.</p>
+        }
+        <p class="mt-1 text-[10px] text-ink/40">At 0 the product is automatically sold out.</p>
+      </div>
+
+      <div>
+        <label class="label" for="product-category">Category</label>
+        <select id="product-category" class="input" formControlName="categoryId" (change)="onCategoryChange()">
+          <option [ngValue]="0" disabled>Choose a category</option>
+          @for (category of catalog.categories(); track category.id) {
+            <option [ngValue]="category.id">{{ category.name }}</option>
+          }
+        </select>
+        @if (field.categoryId.touched && field.categoryId.invalid) {
+          <p class="mt-1 text-[10px] font-medium text-rose-600">Choose a category.</p>
+        }
+      </div>
+
+      <div>
+        <label class="label" for="product-subcategory">Sub-category</label>
+        <select id="product-subcategory" class="input" formControlName="subCategoryId">
+          <option [ngValue]="0">No sub-category</option>
+          @for (sub of subCategoriesForForm; track sub.id) {
+            <option [ngValue]="sub.id">{{ sub.name }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="sm:col-span-2">
+        <label class="label" for="product-image">Image URL</label>
+        <input id="product-image" class="input" formControlName="imageUrl" placeholder="https://..." />
+        <p class="mt-1 text-[10px] text-ink/40">Leave blank to use an automatic fallback image.</p>
+      </div>
+
+      <label class="flex items-center gap-3 rounded-2xl border border-brand-900/8 bg-cream-50 px-4 py-3 sm:col-span-2">
+        <input type="checkbox" class="h-4 w-4 rounded border-brand-900/20 text-brand-900 focus:ring-brand-700" formControlName="inStock" />
+        <span>
+          <span class="block text-xs font-bold text-brand-950">Available to buy</span>
+          <span class="block text-[11px] text-ink/45">Uncheck to hide it early; 0 units always means sold out.</span>
+        </span>
+      </label>
+
+      @if (error()) {
+        <p class="sm:col-span-2 flex items-start gap-2 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700">
+          <app-icon name="alert" [size]="15" class="mt-0.5 shrink-0" /> {{ error() }}
+        </p>
+      }
+
+      <div class="flex flex-wrap justify-end gap-2 sm:col-span-2">
+        <button type="button" class="btn-ghost btn-sm" (click)="closeForm()">Cancel</button>
+        <button type="submit" class="btn-primary btn-sm" [disabled]="saving()">
+          @if (saving()) {
+            Saving…
+          } @else {
+            <app-icon name="check" [size]="15" /> {{ editingProduct() ? 'Update product' : 'Save product' }}
+          }
+        </button>
+      </div>
+    </form>
+  </section>
+}
+
+<section class="mt-6 flex flex-col gap-3 rounded-2xl border border-brand-900/8 bg-white p-3 sm:flex-row sm:items-center sm:justify-between">
+  <div class="relative w-full sm:max-w-xs">
+    <app-icon name="search" [size]="15" class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink/35" />
+    <input class="input input-sm rounded-full pl-9" [(ngModel)]="search" name="productSearch" placeholder="Search the catalogue" aria-label="Search products" />
+  </div>
+  <p class="px-1 text-[11px] font-semibold text-ink/40">
+    Showing {{ visibleProducts().length }} of {{ catalog.products().length }}
+  </p>
+</section>
+
+@if (catalog.loadingProducts() && !catalog.products().length) {
+  <div class="mt-5 space-y-2">
+    @for (placeholder of [1, 2, 3, 4]; track placeholder) {
+      <div class="h-20 animate-pulse rounded-2xl bg-brand-900/5"></div>
+    }
+  </div>
+} @else if (visibleProducts().length) {
+  <div class="mt-5 overflow-hidden rounded-3xl border border-brand-900/8 bg-white">
+    <div class="hidden grid-cols-[minmax(0,1fr)_9rem_7rem_6rem] gap-4 border-b border-brand-900/8 bg-cream-100/60 px-5 py-3 text-[10px] font-bold uppercase tracking-[0.14em] text-ink/40 sm:grid">
+      <span>Product</span>
+      <span>Category</span>
+      <span>Price</span>
+      <span>Stock</span>
+    </div>
+    <div class="divide-y divide-brand-900/8">
+      @for (product of visibleProducts(); track product.id) {
+        <div class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-4 py-3 sm:grid-cols-[minmax(0,1fr)_9rem_7rem_6rem] sm:px-5">
+          <div class="flex min-w-0 items-center gap-3">
+            <img [src]="image(product)" [alt]="product.name" class="h-12 w-12 shrink-0 rounded-xl object-cover" (error)="markFailed(product.id)" />
+            <div class="min-w-0">
+              <p class="truncate text-sm font-semibold text-brand-950">{{ product.name }}</p>
+              <p class="truncate text-[11px] text-ink/40">
+                #{{ product.id }} &middot; {{ product.weight || 'No weight set' }}
+              </p>
+            </div>
+          </div>
+          <p class="hidden min-w-0 truncate text-xs text-ink/60 sm:block">
+            {{ product.categoryName }}
+            @if (product.subCategoryName) {
+              <span class="block text-[10px] text-ink/35">{{ product.subCategoryName }}</span>
+            }
+          </p>
+          <p class="hidden text-sm font-semibold text-brand-950 sm:block">
+            {{ product.price | currency: 'INR' : 'symbol' : '1.0-0' }}
+          </p>
+          <div class="flex flex-col items-end gap-1.5 sm:items-start">
+            <span
+              class="rounded-full px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.1em]"
+              [class]="product.inStock ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'"
+            >
+              {{ product.inStock ? 'In stock' : 'Sold out' }} · {{ product.inventoryCount }} left
+            </span>
+            <button
+              type="button"
+              class="btn-ghost btn-xs text-brand-900"
+              (click)="openForm(product)"
+              [attr.aria-label]="'Edit ' + product.name"
+            >
+              <app-icon name="settings" [size]="13" /> Edit
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+} @else {
+  <div class="mt-8">
+    <app-empty-state
+      icon="box"
+      title="No products match"
+      message="Try another search term, or add your first product to the catalogue."
+      actionLabel="Add a product"
+      actionLink="/admin/products"
+    />
+  </div>
+}

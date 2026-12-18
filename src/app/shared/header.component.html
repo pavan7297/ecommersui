@@ -1,0 +1,344 @@
+<div class="bg-brand-950 text-cream-100">
+  <div
+    class="container-x flex h-9 items-center justify-between gap-4 text-[9px] font-bold uppercase tracking-[0.18em] sm:text-[10px]"
+  >
+    <p class="flex items-center gap-2">
+      <span class="text-saffron-400"><app-icon name="sparkles" [size]="13" /></span>
+      Small-batch &middot; No preservatives
+    </p>
+    <p class="hidden items-center gap-2 sm:flex">
+      <app-icon name="truck" [size]="14" />
+      Free delivery over &#8377;499
+    </p>
+    <a href="tel:+919876543210" class="hidden items-center gap-1.5 transition hover:text-saffron-300 md:flex">
+      <app-icon name="phone" [size]="13" />
+      +91 98765 43210
+    </a>
+  </div>
+</div>
+
+<header class="sticky top-0 z-50 border-b border-brand-900/8 bg-cream-50/90 backdrop-blur-xl">
+  <div class="container-x flex h-[74px] items-center gap-4">
+    <app-logo />
+
+    <nav class="ml-4 hidden items-center gap-1 lg:flex">
+      <a
+        routerLink="/"
+        routerLinkActive="bg-brand-900/6 text-brand-950"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="rounded-full px-4 py-2 text-sm font-semibold text-ink/65 transition hover:bg-brand-900/5 hover:text-brand-950"
+      >
+        Home
+      </a>
+      <a
+        routerLink="/shop"
+        routerLinkActive="bg-brand-900/6 text-brand-950"
+        class="rounded-full px-4 py-2 text-sm font-semibold text-ink/65 transition hover:bg-brand-900/5 hover:text-brand-950"
+      >
+        Shop
+      </a>
+
+      <div class="relative">
+        <button
+          type="button"
+          class="flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold text-ink/65 transition hover:bg-brand-900/5 hover:text-brand-950"
+          (click)="categoriesOpen.set(!categoriesOpen())"
+          [attr.aria-expanded]="categoriesOpen()"
+        >
+          Categories
+          <app-icon name="chevron-down" [size]="14" [strokeWidth]="2" />
+        </button>
+
+        @if (categoriesOpen()) {
+          <button
+            type="button"
+            class="fixed inset-0 z-30 cursor-default"
+            (click)="categoriesOpen.set(false)"
+            aria-label="Close category menu"
+            tabindex="-1"
+          ></button>
+          <div
+            class="absolute left-0 top-full z-40 mt-3 w-[31rem] overflow-hidden rounded-3xl border border-brand-900/10 bg-white shadow-[0_30px_80px_-30px_rgba(20,52,43,0.4)] animate-rise"
+          >
+            <div class="p-2">
+              <div class="grid grid-cols-2 gap-1">
+                @for (category of catalog.categories(); track category.id) {
+                  <a
+                    [routerLink]="['/shop']"
+                    [queryParams]="{ category: category.id }"
+                    class="flex items-center gap-3 rounded-2xl px-3 py-2.5 transition hover:bg-brand-50"
+                    (click)="categoriesOpen.set(false)"
+                  >
+                    <span class="grid h-9 w-9 place-items-center rounded-xl bg-cream-100 text-lg">
+                      {{ categoryEmoji(category.name) }}
+                    </span>
+                    <span class="min-w-0">
+                      <span class="block truncate text-sm font-semibold text-brand-950">{{ category.name }}</span>
+                      <span class="block text-[10px] text-ink/45">
+                        {{ category.description || 'Explore the range' }}
+                      </span>
+                    </span>
+                  </a>
+                } @empty {
+                  <a
+                    routerLink="/shop"
+                    class="col-span-2 rounded-2xl px-4 py-6 text-center text-sm text-ink/55 transition hover:bg-brand-50"
+                    (click)="categoriesOpen.set(false)"
+                  >
+                    Browse the full pantry
+                  </a>
+                }
+              </div>
+            </div>
+            <a
+              routerLink="/shop"
+              class="flex items-center justify-between border-t border-brand-900/8 bg-cream-50/70 px-5 py-3 text-xs font-bold uppercase tracking-[0.14em] text-brand-900 transition hover:bg-cream-100"
+              (click)="categoriesOpen.set(false)"
+            >
+              Shop all products
+              <app-icon name="arrow-right" [size]="15" />
+            </a>
+          </div>
+        }
+      </div>
+
+      <a
+        routerLink="/"
+        fragment="story"
+        class="rounded-full px-4 py-2 text-sm font-semibold text-ink/65 transition hover:bg-brand-900/5 hover:text-brand-950"
+      >
+        Our story
+      </a>
+    </nav>
+
+    <form class="ml-auto hidden w-full max-w-[15rem] items-center md:flex" (submit)="search($event)">
+      <div class="relative w-full">
+        <app-icon
+          name="search"
+          [size]="16"
+          class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink/35"
+        />
+        <input
+          class="input input-sm rounded-full bg-white/80 pl-9"
+          [(ngModel)]="searchTerm"
+          name="headerSearch"
+          placeholder="Search pickles, masalas..."
+          aria-label="Search products"
+        />
+      </div>
+    </form>
+
+    <div class="ml-auto flex items-center gap-1 sm:gap-1.5 md:ml-0">
+      <a
+        routerLink="/shop"
+        class="grid h-10 w-10 place-items-center rounded-full text-brand-900 transition hover:bg-brand-900/5 md:hidden"
+        aria-label="Search products"
+      >
+        <app-icon name="search" [size]="19" />
+      </a>
+
+      <a
+        routerLink="/cart"
+        class="relative grid h-10 w-10 place-items-center rounded-full text-brand-900 transition hover:bg-brand-900/5"
+        aria-label="Open cart"
+      >
+        <app-icon name="bag" [size]="20" />
+        @if (cart.count() > 0) {
+          <span
+            class="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-saffron-500 px-1 text-[10px] font-bold text-white ring-2 ring-cream-50"
+          >
+            {{ cart.count() }}
+          </span>
+        }
+      </a>
+
+      @if (auth.isLoggedIn()) {
+        <div class="relative hidden sm:block">
+          <button
+            type="button"
+            class="flex items-center gap-2 rounded-full border border-brand-900/10 bg-white/70 py-1 pl-1 pr-2.5 transition hover:border-brand-900/25"
+            (click)="accountOpen.set(!accountOpen())"
+            [attr.aria-expanded]="accountOpen()"
+          >
+            <span
+              class="grid h-8 w-8 place-items-center rounded-full bg-brand-900 text-[10px] font-bold text-cream-50"
+            >
+              {{ initials() }}
+            </span>
+            <span class="max-w-[5.5rem] truncate text-xs font-semibold text-brand-950">
+              {{ auth.displayName() }}
+            </span>
+            <app-icon name="chevron-down" [size]="13" [strokeWidth]="2" />
+          </button>
+
+          @if (accountOpen()) {
+            <button
+              type="button"
+              class="fixed inset-0 z-30 cursor-default"
+              (click)="accountOpen.set(false)"
+              aria-label="Close account menu"
+              tabindex="-1"
+            ></button>
+            <div
+              class="absolute right-0 top-full z-40 mt-3 w-60 overflow-hidden rounded-2xl border border-brand-900/10 bg-white shadow-[0_28px_70px_-28px_rgba(20,52,43,0.4)] animate-rise"
+            >
+              <div class="border-b border-brand-900/8 px-4 py-3">
+                <p class="truncate text-sm font-semibold text-brand-950">{{ auth.user()?.username }}</p>
+                <p class="truncate text-[11px] text-ink/45">{{ auth.user()?.email }}</p>
+                <span
+                  class="mt-2 inline-flex rounded-full bg-brand-50 px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.14em] text-brand-700"
+                >
+                  {{ auth.user()?.role }}
+                </span>
+              </div>
+              <div class="p-1.5">
+                <a
+                  routerLink="/account"
+                  class="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-ink/75 transition hover:bg-brand-50 hover:text-brand-950"
+                  (click)="accountOpen.set(false)"
+                >
+                  <app-icon name="user" [size]="16" /> My account
+                </a>
+                <a
+                  routerLink="/account"
+                  [queryParams]="{ tab: 'orders' }"
+                  class="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-ink/75 transition hover:bg-brand-50 hover:text-brand-950"
+                  (click)="accountOpen.set(false)"
+                >
+                  <app-icon name="receipt" [size]="16" /> My orders
+                </a>
+                @if (auth.isAdmin()) {
+                  <a
+                    routerLink="/admin"
+                    class="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-ink/75 transition hover:bg-brand-50 hover:text-brand-950"
+                    (click)="accountOpen.set(false)"
+                  >
+                    <app-icon name="dashboard" [size]="16" /> Admin studio
+                  </a>
+                }
+                <button
+                  type="button"
+                  class="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm text-rose-600 transition hover:bg-rose-50"
+                  (click)="logout()"
+                >
+                  <app-icon name="logout" [size]="16" /> Sign out
+                </button>
+              </div>
+            </div>
+          }
+        </div>
+      } @else {
+        <a routerLink="/auth" class="btn-primary btn-sm hidden sm:inline-flex">Sign in</a>
+      }
+
+      <button
+        type="button"
+        class="grid h-10 w-10 place-items-center rounded-full text-brand-900 transition hover:bg-brand-900/5 lg:hidden"
+        (click)="mobileOpen.set(true)"
+        aria-label="Open menu"
+      >
+        <app-icon name="menu" [size]="21" />
+      </button>
+    </div>
+  </div>
+</header>
+
+@if (mobileOpen()) {
+  <div class="fixed inset-0 z-[70] lg:hidden">
+    <button
+      type="button"
+      class="absolute inset-0 bg-brand-950/45 backdrop-blur-sm"
+      (click)="mobileOpen.set(false)"
+      aria-label="Close menu"
+      tabindex="-1"
+    ></button>
+    <aside
+      class="absolute inset-y-0 right-0 flex w-[min(22rem,88vw)] flex-col overflow-y-auto bg-cream-50 p-6 shadow-2xl animate-rise"
+    >
+      <div class="flex items-center justify-between">
+        <app-logo />
+        <button
+          type="button"
+          class="grid h-10 w-10 place-items-center rounded-full text-brand-900 transition hover:bg-brand-900/5"
+          (click)="mobileOpen.set(false)"
+          aria-label="Close menu"
+        >
+          <app-icon name="x" [size]="21" />
+        </button>
+      </div>
+
+      <form class="mt-6" (submit)="search($event)">
+        <div class="relative">
+          <app-icon
+            name="search"
+            [size]="17"
+            class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink/35"
+          />
+          <input
+            class="input rounded-full pl-10"
+            [(ngModel)]="searchTerm"
+            name="mobileSearch"
+            placeholder="Search our pantry..."
+            aria-label="Search products"
+          />
+        </div>
+      </form>
+
+      <nav class="mt-6 space-y-1">
+        <a
+          routerLink="/"
+          class="flex items-center justify-between rounded-2xl px-4 py-3 text-sm font-semibold text-brand-950 transition hover:bg-white"
+        >
+          Home <app-icon name="chevron-right" [size]="16" />
+        </a>
+        <a
+          routerLink="/shop"
+          class="flex items-center justify-between rounded-2xl px-4 py-3 text-sm font-semibold text-brand-950 transition hover:bg-white"
+        >
+          Shop all <app-icon name="chevron-right" [size]="16" />
+        </a>
+        <a
+          routerLink="/"
+          fragment="story"
+          class="flex items-center justify-between rounded-2xl px-4 py-3 text-sm font-semibold text-brand-950 transition hover:bg-white"
+        >
+          Our story <app-icon name="chevron-right" [size]="16" />
+        </a>
+      </nav>
+
+      @if (catalog.categories().length) {
+        <div class="mt-6">
+          <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-ink/40">Shop by category</p>
+          <div class="mt-3 grid grid-cols-2 gap-2">
+            @for (category of catalog.categories(); track category.id) {
+              <a
+                [routerLink]="['/shop']"
+                [queryParams]="{ category: category.id }"
+                class="rounded-2xl border border-brand-900/8 bg-white px-3 py-3 text-xs font-semibold text-brand-950"
+              >
+                <span class="mr-1">{{ categoryEmoji(category.name) }}</span> {{ category.name }}
+              </a>
+            }
+          </div>
+        </div>
+      }
+
+      <div class="mt-auto space-y-2 pt-8">
+        @if (auth.isLoggedIn()) {
+          <a routerLink="/account" class="btn-outline w-full">My account</a>
+          <a routerLink="/account" [queryParams]="{ tab: 'orders' }" class="btn-outline w-full">My orders</a>
+          @if (auth.isAdmin()) {
+            <a routerLink="/admin" class="btn-accent w-full">Admin studio</a>
+          }
+          <button type="button" class="btn-ghost w-full !text-rose-600" (click)="logout()">Sign out</button>
+        } @else {
+          <a routerLink="/auth" class="btn-primary w-full">Sign in</a>
+          <a routerLink="/auth" [queryParams]="{ mode: 'signup' }" class="btn-outline w-full">Create account</a>
+        }
+        <p class="pt-2 text-center text-[10px] font-semibold uppercase tracking-[0.18em] text-ink/35">
+          Freshly packed in India
+        </p>
+      </div>
+    </aside>
+  </div>
+}
